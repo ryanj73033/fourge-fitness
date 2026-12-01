@@ -141,6 +141,13 @@ ul.list li .nm{flex:1}
 .ing td:nth-child(3){text-align:right;color:var(--mute);white-space:nowrap;padding-left:10px;font-size:13px}
 @media(max-width:520px){.ing td:nth-child(3){display:none}}
 details.steps summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center;gap:8px}
+details.steps .rsec{margin-top:10px;display:grid;gap:4px}details.steps .rsec>b{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accT)}
+details.steps .rtip{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--accT);border-radius:12px;padding:10px 12px}
+.swapbox{margin-top:12px;border:1px solid #23406f;background:linear-gradient(180deg,#0e1a30,#0b1220);border-radius:16px;padding:12px}
+.swl{display:grid;gap:8px;margin-top:10px;max-height:420px;overflow:auto;padding-right:2px}
+.swo{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.swo .go{min-height:40px;padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 details.steps ol{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;font-size:15px}
 .why{font-size:14px;color:var(--mute);border-left:3px solid var(--acc);padding-left:10px}
 .prep table{width:100%;border-collapse:collapse;font-size:14px}
@@ -819,7 +826,14 @@ const FD=[
 ['hummus','Hummus','hummus',166,7.9,14.3,9.6,6,'Pantry','veg',[15,'tbsp'],null],
 ['oil','Olive oil','olive oil',884,0,0,100,0,'Pantry','veg',[13.5,'tbsp'],null],
 ['pb','Peanut butter','peanut butter',588,25,20,50,6,'Pantry','veg',[16,'tbsp'],null],
-['almonds','Almonds','almonds',579,21,21.6,49.9,12.5,'Pantry','veg',[28,'oz'],null]];
+['almonds','Almonds','almonds',579,21,21.6,49.9,12.5,'Pantry','veg',[28,'oz'],null],
+['chickpeas','Chickpeas (cooked/canned, drained)','chickpeas',164,8.9,27.4,2.6,7.6,'Pantry','veg',[164,'cup#'],null],
+['lentils','Lentils (cooked)','lentils',116,9,20.1,0.4,7.9,'Pantry','veg',[198,'cup#'],[0.4,'dry']],
+['edamame','Edamame, shelled','edamame',121,11.9,8.9,5.2,5.2,'Produce','veg',[155,'cup#'],null],
+['zucchini','Zucchini','zucchini',17,1.2,3.1,0.3,1,'Produce','veg',[196,'zucchini#'],null],
+['mush','Mushrooms','mushrooms',22,3.1,3.3,0.3,1,'Produce','veg',[70,'cup#'],null],
+['carrot','Carrots','carrots',41,0.9,9.6,0.2,2.8,'Produce','veg',[61,'carrot#'],null],
+['pineapple','Pineapple','pineapple',50,0.5,13.1,0.1,1.4,'Produce','veg',[165,'cup#'],null]];
 const F=Object.fromEntries(FD.map(([id,n,sh,k,p,c,f,fb,cat,t,u,b])=>[id,{id,n,sh,k,p,c,f,fb,cat,t,u,b}]));
 const BYNAME=Object.fromEntries(FD.map(r=>[r[1].toLowerCase(),r[0]]));
 const CAPS={ricecake:60,honey:40,tortilla:135,bread:128,bagel:210,oats:160,granola:120,banana:240,apple:364,blueb:300,strawb:400};
@@ -873,6 +887,140 @@ const R=[
 {id:'snack1',s:'S',n:'{P} & {C}',t:2,P:['cottage','yogurt'],C:['apple','strawb','blueb'],Fa:['almonds'],a:['Serve the {p} with the {c} and {fa}; cinnamon on top.']},
 {id:'snack2',s:'S',n:'Shake & {C}',t:2,P:['whey'],C:['banana','apple'],X:[['milk',200]],Fa:['pb'],a:['Shake the protein with the milk; eat the {c} with the {fa}.']},
 {id:'snack3',s:'S',n:'Turkey roll-ups & rice cakes',t:5,P:['deli'],C:['ricecake'],X:[['cucumber',80]],Fa:['cheddar'],a:['Roll the turkey around strips of {fa} and cucumber; serve with the rice cakes.']}];
+/* more recipes: each has seasoning (free/negligible-calorie flavor), a chef tip and storage notes */
+R.push(
+{id:'eggmuffin',s:'B S',n:'Veggie egg muffins & {C}',t:25,prepOk:1,P:['whites'],C:['bread','potato','bagel'],X:[['eggs',100],['spinach',30],['pepper',60],['mush',50]],Fa:['feta','cheddar'],
+ sauce:'½ tsp garlic powder, ½ tsp onion powder, ¼ tsp salt, black pepper, pinch of red pepper flakes',
+ a:['Heat the oven to 350°F / 175°C and spray a 6-cup muffin tin well (silicone cups release easiest).','Finely dice the pepper and mushrooms; chop the spinach. Divide the veg and the {fa} between the cups.','Whisk the {p} with the whole eggs and the seasoning; pour over the veg until each cup is about ¾ full.','Bake 20–22 min until the centers are set and no longer jiggle. Cool 5 min before removing.','Serve with the {c}.'],
+ tip:'Pour the eggs over the veg rather than mixing everything first, so the fillings stay evenly spread instead of sinking.',
+ store:'Fridge 4 days in a sealed container, or freeze up to 2 months. Reheat 45–60 sec in the microwave.'},
+{id:'pancake',s:'B',n:'Banana protein pancakes',t:15,P:['whey'],C:['oats'],X:[['eggs',100],['banana',100],['blueb',75]],Fa:['pb','almonds'],
+ sauce:'1 tsp baking powder, ½ tsp cinnamon, ½ tsp vanilla extract, pinch of salt',
+ a:['Blend the oats into a coarse flour (20 sec). Add the banana, eggs, {p}, baking powder, cinnamon, vanilla and salt; blend until smooth. Rest 3 min to thicken.','Heat a nonstick pan over medium-low and spray lightly. Pour ¼-cup rounds.','Cook until bubbles form and the edges look dry (2–3 min), flip, then 1–2 min more.','Stack and top with the blueberries and {fa}.'],
+ tip:'Protein batter browns fast; keep the heat at medium-low and be patient with the first side.',
+ store:'Fridge 3 days or freeze between parchment up to 2 months; reheat in a toaster.'},
+{id:'smoothie',s:'B PRE POST',n:'Berry protein smoothie bowl',t:5,P:['whey','yogurt'],C:['banana','granola'],X:[['strawb',100],['blueb',75],['milk',120]],Fa:['almonds','pb'],
+ sauce:'Ice (4–5 cubes), optional ½ tsp vanilla and a pinch of cinnamon',
+ a:['Use frozen fruit if you have it (it makes the bowl thick). Blend the berries, milk, {p} and ice, adding milk a splash at a time until it’s just pourable.','Pour into a bowl and top with the {c} and {fa}.'],
+ tip:'For a spoon-thick bowl, use less liquid than you think and stop to scrape the blender down once.',
+ store:'Best fresh. Pre-pack the fruit into freezer bags for a 2-minute breakfast.'},
+{id:'hash',s:'B L D',n:'{P} & {C} breakfast hash',t:25,P:['turkey93','chicken','deli'],C:['sweetpot','potato'],X:[['pepper',80],['onion',60],['eggs',100]],Fa:['oil'],
+ sauce:'1 tsp smoked paprika, ½ tsp cumin, ½ tsp garlic powder, ½ tsp salt, black pepper',
+ a:['Dice the {c} into ½-inch cubes and microwave 4 min to par-cook (this halves the pan time).','Heat the {fa} in a large skillet over medium-high. Add the {c} and spread out; cook 6–8 min, turning occasionally, until crisp on the edges.','Add the diced pepper, onion and seasoning; cook 4 min. Stir in the cooked {p}.','Make 2 wells, crack in the eggs, cover and cook 3–4 min until the whites are set.'],
+ tip:'Don’t stir the potatoes too often; leaving them alone is what gets the crispy edges.',
+ store:'Fridge 4 days without the eggs; reheat in a skillet and cook fresh eggs on top.'},
+{id:'avotoast',s:'B',n:'Smashed avocado & egg toast',t:10,P:['whites','cottage'],C:['bread','bagel'],X:[['eggs',100],['tomato',80]],Fa:['avocado'],
+ sauce:'Juice of ¼ lemon, pinch of salt and chili flakes, everything-bagel seasoning',
+ a:['Toast the {c}. Mash the {fa} with the lemon juice, salt and chili flakes.','Cook the eggs and the {p} (scrambled, or fry the eggs and serve cottage cheese on the side).','Spread the avocado on the toast, top with eggs and sliced tomato, then finish with everything seasoning.'],
+ tip:'Salt the tomato slices a minute before topping; it brings out the flavor.',
+ store:'Make fresh. Mashed avocado keeps a day with plastic wrap pressed on the surface.'},
+{id:'teriyaki',s:'L D',n:'Pineapple teriyaki {P} bowl',t:25,prepOk:1,P:['chicken','shrimp','tofu','salmon'],C:['rice','brice'],X:[['pineapple',90],['broccoli',120],['soy',20]],Fa:['oil'],
+ sauce:'Quick teriyaki: the soy sauce + 1 tsp honey (optional, ~20 kcal) + 1 grated garlic clove + 1 tsp grated ginger + 1 tsp rice vinegar + ½ tsp cornstarch in 2 tbsp water',
+ a:['Whisk the sauce ingredients together.','Cut the {p} into bite-size pieces and cook it in the {fa} in a hot skillet.','Add the pineapple chunks for the last 2 min so they caramelize.','Pour in the sauce and simmer 1 min until glossy. Serve over the {c} with the broccoli.'],
+ tip:'Cornstarch only thickens once it bubbles; let the sauce simmer a full minute.',
+ store:'Fridge 4 days. Keep the sauce on the protein, not the rice, so the rice doesn’t go soggy.'},
+{id:'fajita',s:'L D',n:'Sheet-pan {P} fajitas',t:25,P:['chicken','steak','shrimp','tofu'],C:['tortilla','rice'],X:[['pepper',150],['onion',80],['salsa',60]],Fa:['avocado','cheddar'],
+ sauce:'Fajita mix: 1 tsp chili powder, 1 tsp cumin, ½ tsp smoked paprika, ½ tsp garlic powder, ½ tsp salt, juice of 1 lime',
+ a:['Heat the oven to 425°F / 220°C. Slice the {p}, peppers and onion into strips.','Toss everything with the spice mix and a spray of oil; spread on a lined sheet pan in one layer.','Roast 15–18 min (shrimp: add for the last 6–8 min) until the protein is cooked through and the veg is charred at the edges.','Squeeze over the lime and serve with the {c}, salsa and {fa}.'],
+ tip:'Two pans beat one crowded pan; crowded veg steams instead of charring.',
+ store:'Fridge 4 days. Warm the tortillas fresh in a dry pan.'},
+{id:'chili',s:'L D',n:'Batch {P} & bean chili',t:40,prepOk:1,P:['turkey93','beef90'],C:['beans','rice'],X:[['crushed',200],['onion',80],['pepper',100]],Fa:['cheddar','avocado'],
+ sauce:'2 tsp chili powder, 1 tsp cumin, 1 tsp smoked paprika, ½ tsp oregano, 2 garlic cloves, ½ tsp salt, optional 1 tsp cocoa powder',
+ a:['Brown the {p} in a large pot; scoop it out, leaving 1 tsp of the fat.','Cook the diced onion and pepper 5 min until soft; add the garlic and spices for 30 sec until fragrant.','Return the meat, add the crushed tomatoes and the beans (with ½ cup water); simmer 20–25 min, stirring now and then.','Taste for salt. Serve topped with the {fa}.'],
+ tip:'Blooming the spices in the hot pan for 30 seconds before adding liquid makes the chili taste like it simmered for hours.',
+ store:'Fridge 5 days or freeze in portions up to 3 months. Flavor improves on day 2.'},
+{id:'curry',s:'L D',n:'{P} & chickpea tikka curry',t:30,prepOk:1,P:['chicken','tofu','shrimp'],C:['rice','brice'],X:[['chickpeas',80],['crushed',150],['spinach',40],['onion',60],['yogurt',60]],Fa:['oil'],
+ sauce:'1½ tsp garam masala, 1 tsp cumin, 1 tsp paprika, ½ tsp turmeric, 2 garlic cloves, 1 tsp grated ginger, ½ tsp salt',
+ a:['Heat the {fa} in a deep pan; cook the diced onion 5 min. Add garlic, ginger and the spices; stir 30 sec.','Add the crushed tomatoes and chickpeas; simmer 8 min.','Add the {p} in bite-size pieces and simmer until cooked through (chicken 8–10 min, shrimp 3–4 min).','Off the heat, stir in the spinach and Greek yogurt (adding it off the heat stops it splitting). Serve over the {c}.'],
+ tip:'Greek yogurt gives the creaminess of cream for a fraction of the fat; just keep it off the boil.',
+ store:'Fridge 4 days or freeze up to 3 months (freeze without the rice).'},
+{id:'lentil',s:'L D',n:'Mediterranean {P} lentil bowl',t:25,prepOk:1,P:['chicken','salmon','tofu'],C:['lentils','quinoa'],X:[['cucumber',80],['tomato',80],['greens',40]],Fa:['feta','oil'],
+ sauce:'Lemon-herb dressing: juice of ½ lemon, 1 tsp red wine vinegar, 1 tsp dried oregano, ½ tsp Dijon, salt, pepper (the oil is listed as the fat)',
+ a:['Season the {p} with oregano, garlic, salt and pepper and cook it.','Whisk the dressing; toss half of it with the warm {c}.','Build the bowl: greens, {c}, diced cucumber and tomato, sliced {p}. Spoon over the rest of the dressing and finish with the {fa}.'],
+ tip:'Dress the lentils while warm; they soak up the flavor far better than cold.',
+ store:'Fridge 4 days. Keep the greens and dressing separate until you eat.'},
+{id:'scampi',s:'L D',n:'Lemon garlic {P} pasta & zucchini',t:20,P:['shrimp','chicken'],C:['pasta'],X:[['zucchini',150],['spinach',40]],Fa:['oil','parm'],
+ sauce:'3 garlic cloves, zest + juice of 1 lemon, ¼ tsp red pepper flakes, ½ tsp salt, fresh parsley',
+ a:['Cook the pasta; save ½ cup of the pasta water before draining.','Cook the {p} in a hot pan with half the {fa}; set aside.','Add the sliced zucchini and garlic to the pan; cook 3–4 min. Add the spinach until wilted.','Toss in the pasta, {p}, lemon zest and juice and a splash of pasta water until glossy. Finish with parsley.'],
+ tip:'Starchy pasta water turns lemon and garlic into a silky sauce without butter or cream.',
+ store:'Fridge 3 days; reheat with a splash of water.'},
+{id:'burger',s:'L D',n:'Lean {P} burger plate & {C}',t:25,P:['beef90','turkey93'],C:['potato','sweetpot','bread'],X:[['greens',40],['tomato',80],['onion',30]],Fa:['cheddar','avocado'],
+ sauce:'Patty seasoning: ½ tsp salt, ½ tsp pepper, ½ tsp garlic powder, 1 tsp Worcestershire. Burger sauce: 2 tbsp Greek yogurt + 1 tsp ketchup + 1 tsp mustard + pickle relish',
+ a:['Gently mix the meat with the seasoning and shape into patties slightly wider than you want (they shrink). Press a thumb dent in the middle so they cook flat.','Cook in a hot skillet or grill 4–5 min per side to 160°F / 71°C for beef or 165°F / 74°C for turkey. Add the {fa} for the last minute to melt.','Serve with the {c} (as fries, wedges or a toasted bun), lettuce, tomato, onion and the yogurt burger sauce.'],
+ tip:'Handle the meat as little as possible and press it only once; overworked patties turn tough.',
+ store:'Cooked patties keep 3 days in the fridge; raw patties freeze well between parchment.'},
+{id:'poke',s:'L D',n:'{P} sushi-style bowl',t:20,P:['salmon','tuna','tofu','shrimp'],C:['rice'],X:[['edamame',60],['cucumber',80],['carrot',50],['soy',15]],Fa:['avocado'],
+ sauce:'The soy sauce + 1 tsp rice vinegar + ½ tsp sesame oil + 1 tsp sriracha + sesame seeds. Season the rice with 1 tsp rice vinegar and a pinch of salt.',
+ a:['Season the warm {c} with rice vinegar and salt.','Cook the {p} (cooked salmon flaked into chunks works great; canned tuna just needs draining).','Arrange over the rice with edamame, sliced cucumber, shredded carrot and the {fa}.','Drizzle with the sauce and finish with sesame seeds.'],
+ tip:'Use cooked fish unless you can buy fish sold as sushi-grade from a store you trust.',
+ store:'Fridge 2 days; add the avocado fresh.'},
+{id:'strog',s:'L D',n:'{P} & mushroom stroganoff',t:25,P:['beef90','steak','turkey93','chicken'],C:['pasta','rice'],X:[['mush',150],['onion',60],['yogurt',80]],Fa:['oil'],
+ sauce:'1 tsp paprika, 1 tsp Dijon, 1 tsp Worcestershire, 2 garlic cloves, ½ cup beef or chicken broth, salt, pepper, parsley',
+ a:['Cook the {p} in the {fa} and set aside.','In the same pan, brown the sliced mushrooms and onion 6–7 min without stirring too much.','Add garlic, paprika, Dijon, Worcestershire and broth; simmer 3 min and return the {p}.','Off the heat, stir in the Greek yogurt until creamy. Serve over the {c} with parsley.'],
+ tip:'Mushrooms brown best in a hot pan that isn’t crowded; salt them only after they color.',
+ store:'Fridge 4 days. Reheat gently so the yogurt sauce doesn’t split.'},
+{id:'eggroll',s:'L D',n:'{P} egg roll in a bowl',t:15,P:['turkey93','chicken','shrimp'],C:['rice','brice'],X:[['carrot',60],['greens',80],['onion',40],['soy',20]],Fa:['oil'],
+ sauce:'The soy sauce + 1 tsp rice vinegar + 1 tsp sriracha + 2 garlic cloves + 1 tsp grated ginger, sliced green onion',
+ a:['Cook the {p} in the {fa} in a large skillet over high heat.','Add the shredded carrot, greens (bagged coleslaw mix works perfectly) and onion with the garlic and ginger; stir-fry 3–4 min until just tender.','Add the soy sauce, vinegar and sriracha; toss 1 min. Serve over the {c} with green onion.'],
+ tip:'High heat and a big pan keep the cabbage crisp instead of soggy.',
+ store:'Fridge 4 days. One of the best meal-prep dinners: it reheats perfectly.'},
+{id:'souvlaki',s:'L D',n:'{P} souvlaki with tzatziki',t:25,P:['chicken','tofu','shrimp'],C:['tortilla','rice','quinoa'],X:[['yogurt',80],['cucumber',100],['tomato',80],['onion',30]],Fa:['feta','oil'],
+ sauce:'Marinade: juice of 1 lemon, 1 tsp oregano, 2 garlic cloves, salt, pepper. Tzatziki: the yogurt + half the cucumber grated and squeezed dry + garlic + dill + lemon + salt',
+ a:['Cube the {p} and marinate at least 15 min (up to overnight for chicken).','Thread onto skewers or cook in a hot pan or air fryer until cooked through and charred.','Make the tzatziki: squeeze the grated cucumber in a towel, then stir into the yogurt with garlic, dill, lemon and salt.','Serve with the {c}, chopped tomato, the rest of the cucumber, red onion and {fa}.'],
+ tip:'Squeezing the cucumber dry is the difference between thick tzatziki and a watery one.',
+ store:'Fridge 4 days; tzatziki keeps 4 days on its own.'},
+{id:'proteinbites',s:'S',n:'No-bake PB protein bites',t:10,prepOk:1,P:['whey'],C:['oats'],X:[['honey',15]],Fa:['pb'],
+ sauce:'½ tsp vanilla, pinch of salt, cinnamon; optional 1 tbsp mini chocolate chips (adds ~70 kcal)',
+ a:['Mix the oats, {p}, honey, vanilla and salt in a bowl.','Stir in the {fa}; add water 1 tsp at a time until it holds together when squeezed.','Roll into balls (about 1 tbsp each) and chill 20 min.'],
+ tip:'If the mix is crumbly, add water a little at a time; protein powder soaks up a lot.',
+ store:'Fridge 1 week or freeze up to 3 months.'},
+{id:'bark',s:'S',n:'Frozen yogurt berry bark',t:5,prepOk:1,P:['yogurt'],C:['strawb','blueb'],X:[['honey',10]],Fa:['almonds'],
+ sauce:'½ tsp vanilla; flaky salt on top',
+ a:['Stir the honey and vanilla into the Greek yogurt.','Spread ½-inch thick on a parchment-lined tray; scatter the sliced {c} and chopped {fa} on top.','Freeze 2+ hours, then break into pieces.'],
+ tip:'Let it sit 2–3 minutes out of the freezer before eating; it softens to a frozen-yogurt bite.',
+ store:'Freezer, in a bag, up to 1 month.'},
+{id:'snackplate',s:'S',n:'Hummus protein snack plate',t:5,P:['deli','tuna','cottage'],C:['ricecake','apple'],X:[['hummus',40],['cucumber',80],['carrot',60]],
+ sauce:'Paprika or everything seasoning over the hummus',
+ a:['Slice the cucumber and carrot into sticks.','Plate with the hummus, {p} and {c}.'],
+ tip:'A bento-style container makes this a grab-and-go work snack.',
+ store:'Pre-cut veg keeps 4–5 days in the fridge with a damp paper towel.'},
+{id:'edamame',s:'S',n:'Chili-lime edamame & {C}',t:5,P:['edamame'],C:['apple','ricecake'],
+ sauce:'Squeeze of lime, pinch of flaky salt and chili flakes',
+ a:['Microwave the frozen edamame 2–3 min (or boil 4 min); drain.','Toss with lime, salt and chili flakes; serve with the {c}.'],
+ tip:'Buy shelled edamame so it’s ready to eat in minutes.',
+ store:'Cooked edamame keeps 4 days in the fridge; eat cold or warm.'}
+);
+const RMETA={
+oats:{sauce:'½ tsp cinnamon, pinch of salt, optional ½ tsp vanilla',tip:'A pinch of salt makes oats taste sweeter without adding sugar.',store:'Overnight oats keep 4 days in the fridge in jars.',prepOk:1},
+scramble:{sauce:'Salt, pepper, ½ tsp garlic powder, hot sauce',tip:'Pull the eggs off the heat while they still look slightly wet; they finish cooking on the plate.',store:'Best fresh; prep the chopped veg up to 4 days ahead.'},
+parfait:{sauce:'Cinnamon and ½ tsp vanilla stirred into the yogurt',tip:'Add the {c} right before eating so it stays crunchy.',store:'Assembled jars keep 3 days with the granola packed separately.',prepOk:1},
+burrito:{sauce:'Salt, pepper, ½ tsp cumin, hot sauce',tip:'Warm the tortillas first so they roll without cracking.',store:'Wrap in foil: fridge 4 days, freezer 2 months. Reheat 1–2 min.',prepOk:1},
+bagelsand:{sauce:'Salt, pepper, optional mustard or hot sauce',tip:'A drop of water and a lid over the egg sets the top without flipping.',store:'Make ahead and freeze wrapped; microwave 60–90 sec.'},
+pre1:{sauce:'Pinch of cinnamon on the banana',tip:'Keep fat low before training so it digests fast.',store:'Eat fresh.'},
+pre2:{sauce:'Cinnamon or vanilla',tip:'Fast carbs plus a little protein 60–90 min out is the sweet spot.',store:'Eat fresh.'},
+pre3:{sauce:'Cinnamon on the banana',tip:'White bread digests faster than whole grain right before a session.',store:'Eat fresh.'},
+post:{sauce:'Ice and optional cocoa powder',tip:'Any time in the few hours after training works; total daily protein matters most.',store:'Blend fresh.'},
+bowl:{sauce:'1 tsp chili powder, 1 tsp cumin, ½ tsp garlic powder, lime juice, salt; cilantro',tip:'Season the {c} with lime and cilantro for a restaurant-style bowl.',store:'Fridge 4 days; add the salsa and {fa} when serving.',prepOk:1},
+glazed:{sauce:'The soy sauce + 1 grated garlic clove + 1 tsp grated ginger',tip:'Glaze only at the end; soy and garlic burn if added too early.',store:'Fridge 3 days (salmon) to 4 days (chicken).',prepOk:1},
+plate:{sauce:'Salt, pepper, garlic powder, smoked paprika; lemon',tip:'Let the protein rest 5 minutes before slicing so it stays juicy.',store:'Fridge 4 days.',prepOk:1},
+bolo:{sauce:'1 tsp Italian seasoning, 2 garlic cloves, ½ tsp salt, pinch of red pepper flakes',tip:'Simmer the sauce a few extra minutes if you have time; it gets richer.',store:'Fridge 4 days or freeze the sauce 3 months.',prepOk:1},
+greek:{sauce:'Juice of ½ lemon, 1 tsp oregano, 2 garlic cloves, salt, pepper',tip:'Even 10 minutes of lemon marinade makes a difference.',store:'Fridge 4 days; keep the hummus separate.',prepOk:1},
+stirfry:{sauce:'The soy sauce + 2 garlic cloves + 1 tsp ginger + 1 tsp rice vinegar + optional sriracha',tip:'Have everything chopped before you start; stir-fry moves fast.',store:'Fridge 4 days.',prepOk:1},
+wrap:{sauce:'Lemon juice, salt, pepper, optional mustard',tip:'Pat the greens dry so the wrap doesn’t go soggy.',store:'Make the filling ahead (3 days); wrap fresh.'},
+sheet:{sauce:'1 tsp smoked paprika, 1 tsp garlic powder, ½ tsp oregano, salt, pepper',tip:'Cut everything to similar sizes so it all finishes together.',store:'Fridge 4 days.',prepOk:1},
+bake:{sauce:'1 tsp Italian seasoning, 2 garlic cloves, salt, pepper',tip:'Slightly undercook the pasta; it finishes in the oven.',store:'Fridge 4 days or freeze portions 2 months.',prepOk:1},
+friedrice:{sauce:'The soy sauce + garlic + green onion + optional sesame oil drizzle',tip:'Day-old rice fries; fresh rice steams and clumps.',store:'Fridge 4 days.',prepOk:1},
+snack1:{sauce:'Cinnamon',tip:'Cottage cheese is one of the best slow-digesting proteins before bed.',store:'Eat fresh.'},
+snack2:{sauce:'Ice in the shaker',tip:'Keep a scoop in a shaker at work or in your bag.',store:'Eat fresh.'},
+snack3:{sauce:'Mustard for dipping',tip:'Roll the turkey tightly so the roll-ups hold together.',store:'Prep 3 days ahead.',prepOk:1}};
+R.forEach(r=>{if(RMETA[r.id])Object.assign(r,RMETA[r.id])});
+Object.assign(COOK,{
+lentils:'Lentils: rinse, then simmer 1 part dried green or brown lentils to 3 parts water 20–25 min until tender but not mushy; drain and salt. (A drained can works too.) Weigh after cooking.',
+chickpeas:'Chickpeas: drain and rinse a can; pat dry.',
+zucchini:'Zucchini: halve lengthwise and slice into half-moons.',
+mush:'Mushrooms: wipe clean and slice; brown in a hot pan before salting.',
+edamame:'Edamame: microwave frozen shelled edamame 2–3 min or boil 4 min.'});
+
 const RX=Object.fromEntries(R.map(r=>[r.id,r]));
 const SLOT={B:'Breakfast',L:'Lunch',D:'Dinner',S:'Snack',PRE:'Pre-workout',POST:'Post-workout shake'};
 
@@ -1020,13 +1168,13 @@ function cookMeal(r,tgt,rnd){
   if(fa){const t1=tot();g[fa]=(g[fa]||0)+Math.min(Math.max(0,(tgt.f-t1.f)/(F[fa].f/100)),FCAP[fa]||120)}
   const items=Object.entries(g).map(([id,gr])=>[id,Math.round(gr/5)*5]).filter(([,gr])=>gr>=5).map(([id,gr])=>itemOf(id,gr));
   const shp=p?F[p].sh:'',shc=c?F[c].sh:'',shf=fa?F[fa].sh:'toppings';
-  const fill=s=>s.replace(/\{P\}/g,cap(shp)).replace(/\{C\}/g,shc).replace(/\{p\}/g,shp).replace(/\{c\}/g,shc).replace(/\{fa\}/g,shf);
+  const fill=s=>s.replace(/\{P\}/g,(x,o)=>o===0?cap(shp):shp).replace(/\{C\}/g,(x,o)=>o===0?cap(shc):shc).replace(/\{p\}/g,shp).replace(/\{c\}/g,shc).replace(/\{fa\}/g,shf);
   const steps=[...[p,c,...Object.keys(g)].filter((id,i,a)=>id&&COOK[id]&&a.indexOf(id)===i).map(id=>COOK[id]),...r.a.map(fill)];
   if(c&&F[c].b||p&&F[p].b)steps.push('Weigh meat, fish and grains after cooking — the amounts above are cooked weights.');
   const swaps=[];
   if(p){const alt=r.P.filter(x=>x!==p&&allowed(x));if(alt.length)swaps.push(`${cap(F[p].sh)} → ${alt.map(x=>F[x].sh).join(', ')}`)}
   if(c){const alt=r.C.filter(x=>x!==c&&allowed(x));if(alt.length)swaps.push(`${cap(F[c].sh)} → ${alt.map(x=>F[x].sh).join(', ')}`)}
-  return{rid:r.id,name:fill(r.n).replace(/\s+/g,' ').trim(),prep:r.t,items,steps,swaps};
+  return{rid:r.id,name:fill(r.n).replace(/\s+/g,' ').trim(),prep:r.t,items,steps,swaps,sauce:r.sauce?fill(r.sauce):'',tip:r.tip?fill(r.tip):'',store:r.store?fill(r.store):''};
 }
 function itemOf(id,gr){const f=F[id],m=gr/100;return{id,food:f.n,g:gr,k:f.k*m,p:f.p*m,c:f.c*m,f:f.f*m,fb:f.fb*m,cat:f.cat}}
 function pickRecipe(slot,d,seed,used,wc){
@@ -1049,6 +1197,15 @@ function buildMeal(slot,d,tg,seed,used,wc){
   }
   return{code:slot.code,slot:SLOT[slot.code],t:slot.t,role:slot.role||'',name:'No recipe fits your food choices',why:'Unmark a few “never” foods so the planner has options for this slot.',items:[],steps:[],swaps:[],prep:0,src:'quick'};
 }
+function wrapMeal(m,slot,tg,tgt){return{...m,code:slot.code,slot:SLOT[slot.code],t:slot.t,role:slot.role||'',why:whyFor(slot,tg.train),tgt:{k:tgt.p*4+tgt.c*4+tgt.f*9,...tgt},src:'quick'}}
+function slotFor(d,pl,i){const old=pl.meals[i];return schedule(d).find(s=>s.code===old.code&&Math.abs(s.t-old.t)<200)||schedule(d)[i]}
+function swapOptions(d,pl,i){
+  const old=pl.meals[i],slot=slotFor(d,pl,i),tg=targetsFor(d),tgt={p:tg.p*slot.sh.p,c:tg.c*slot.sh.c,f:tg.f*slot.sh.f},code=slot.code;
+  const out=R.filter(r=>r.s.split(' ').includes(code)&&canMake(r)&&r.id!==old.rid).map(r=>{const m=cookMeal(r,tgt,rng(h32(r.id+d+i)));return m?{m,r}:null}).filter(Boolean);
+  return{slot,tg,tgt,list:out};
+}
+function mealTags(m){const s=sum(m.items||[]),r=RX[m.rid]||{},t=[];
+  if(m.prep&&m.prep<=15)t.push('Quick');if(s.p>=('SPRE POST'.includes(m.code)?25:40))t.push('High protein');if(r.prepOk)t.push('Meal-prep friendly');if(s.fb>=8)t.push('High fiber');return t}
 function buildDay(d,seed,wc){
   const tg=targetsFor(d),used=new Set();
   return{type:tg.train?'train':'rest',seed,meals:schedule(d).map(s=>buildMeal(s,d,tg,seed,used,wc))};
@@ -1196,14 +1353,30 @@ function renderDayPlan(w){
       <div class="row"><span class="tag">${esc(m.slot)}</span>${m.role==='post'?'<span class="tag hot">Post-workout</span>':m.role==='pre'&&m.code!=='PRE'?'<span class="tag warn">Pre-workout</span>':''}${m.src==='ai'?'<span class="tag">Chef</span>':''}<span class="tiny mute sp">${m.prep?`${m.prep} min`:''}</span></div>
       <h3>${esc(m.name)}</h3>
       <div>${macroLine(ms)}</div>
+      ${mealTags(m).length?`<div class="row" style="gap:6px">${mealTags(m).map(x=>`<span class="tag">${x}</span>`).join('')}</div>`:''}
       <p class="why">${esc(m.why||'')}</p>
       ${m.items.length?`<table class="ing">${m.items.map(it=>`<tr><td>${esc(it.food)}</td><td>${r0(it.g)} g</td><td>${esc(it.id?household(it.id,it.g):'')||(S.profile.units==='imp'?r1(it.g/28.35)+' oz':'')}</td></tr>`).join('')}</table>`:''}
-      ${m.steps&&m.steps.length?`<details class="steps"><summary>How to make it</summary><ol>${m.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`:''}
+      ${m.steps&&m.steps.length?recipeHTML(m):''}
       ${m.swaps&&m.swaps.length?`<p class="small"><b>Swaps:</b> <span class="mute">${m.swaps.map(esc).join(' · ')}</span></p>`:''}
-      <div class="row">${m.logged?'<span class="tag okk">✓ Logged</span>':`<button type="button" class="go" data-logp="${i}">Log meal</button>`}<button type="button" data-swap="${i}">Swap meal</button></div>
+      <div class="row">${m.logged?'<span class="tag okk">✓ Logged</span>':`<button type="button" class="go" data-logp="${i}">Log meal</button>`}<button type="button" data-swap="${i}" aria-expanded="${S.swapI===i}">${S.swapI===i?'Close options':'Swap meal'}</button></div>
+      ${S.swapI===i?swapHTML(d,pl,i):''}
     </article></div>`}).join(''):`<div class="card empty">No meals planned for ${esc(nice(d))}. Tap <b>Build my week</b> above.</div>`;
 }
-$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;S.pday=b.dataset.pd;renderPlan()});
+function recipeHTML(m){const r=RX[m.rid]||{},gen=s=>String(s||'').replace(/\{P\}/g,'Protein').replace(/\{p\}/g,'protein').replace(/\{C\}/g,'Carbs').replace(/\{c\}/g,'carbs').replace(/\{fa\}/g,'toppings');
+  const sauce=m.sauce||gen(r.sauce),tip=m.tip||gen(r.tip),store=m.store||gen(r.store);
+  return`<details class="steps"><summary>Full recipe · ${m.steps.length} steps${m.prep?` · ${m.prep} min`:''}</summary>
+    ${sauce?`<div class="rsec"><b>Seasoning & sauce</b><p>${esc(sauce)}</p><span class="tiny mute">Spices, herbs, vinegar and citrus add flavor with almost no calories, so they aren’t counted.</span></div>`:''}
+    <div class="rsec"><b>Steps</b><ol>${m.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+    ${tip?`<div class="rsec rtip"><b>Chef tip</b><p>${esc(tip)}</p></div>`:''}
+    ${store?`<div class="rsec"><b>Storage & meal prep</b><p>${esc(store)}</p></div>`:''}
+  </details>`}
+function swapHTML(d,pl,i){const{list}=swapOptions(d,pl,i),f=S.swapF||'all';
+  const fl=list.filter(({m})=>f==='all'||mealTags(m).includes({quick:'Quick',protein:'High protein',prep:'Meal-prep friendly',fiber:'High fiber'}[f]));
+  return`<div class="swapbox"><div class="row"><b>Pick a replacement</b><span class="tiny mute sp">Sized to this meal’s macros</span></div>
+    <div class="row" style="gap:6px;margin-top:8px">${[['all','All'],['quick','Quick'],['protein','High protein'],['prep','Meal prep'],['fiber','High fiber']].map(([k,l])=>`<button type="button" class="chip" data-swf="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+    <div class="swl">${fl.length?fl.map(({m,r})=>`<div class="swo"><div style="flex:1"><b>${esc(m.name)}</b><div>${macroLine(sum(m.items))}</div><span class="tiny mute">${r.t} min${mealTags(m).length?' · '+mealTags(m).join(' · '):''}</span></div><button type="button" class="go" data-pick="${r.id}" data-pi="${i}">Choose</button></div>`).join(''):'<p class="small mute">No meals match that filter for this slot. Try All.</p>'}</div>
+    <div class="row" style="margin-top:8px"><button type="button" data-swaprand="${i}">Surprise me</button></div></div>`}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(!b)return;S.pday=b.dataset.pd;S.swapI=null;renderPlan()});
 $$('.seg [data-pv]').forEach(b=>b.onclick=()=>{S.pv=b.dataset.pv;renderPlan()});
 $('#prevWeek').onclick=()=>{S.pday=addDays(mondayOf(S.pday),-7);renderPlan()};
 $('#nextWeek').onclick=()=>{S.pday=addDays(mondayOf(S.pday),7);renderPlan()};
@@ -1213,10 +1386,15 @@ async function buildWeek(m){const w=await getWeek(m);const seed=(w.seed||0)+1;w.
 $('#buildWeek').onclick=async()=>{const m=mondayOf(S.pday);await buildWeek(m);$('#planMsg').textContent='Week built around your targets and food picks. Swap any meal you don’t love.';toast('Week plan ready');renderPlan()};
 $('#rebuildDay').onclick=async()=>{const m=mondayOf(S.pday),w=await getWeek(m);w.days[S.pday]=buildDay(S.pday,h32(uid())%100000);saveWeek(m);renderPlan()};
 $('#timeline').addEventListener('click',async e=>{
-  const lb=e.target.closest('[data-logp]'),sb=e.target.closest('[data-swap]');if(!lb&&!sb)return;
+  const fb=e.target.closest('[data-swf]');if(fb){S.swapF=fb.dataset.swf;renderPlan();return}
+  const pb=e.target.closest('[data-pick]');
+  if(pb){const m=mondayOf(S.pday),w=await getWeek(m),pl=w.days[S.pday],i=+pb.dataset.pi,{slot,tg,tgt}=swapOptions(S.pday,pl,i),r=RX[pb.dataset.pick];
+    const nm=cookMeal(r,tgt,rng(h32(r.id+S.pday+i)));if(!nm)return;pl.meals[i]=wrapMeal(nm,slot,tg,tgt);S.swapI=null;saveWeek(m);toast(`Swapped to ${nm.name}`);renderPlan();return}
+  const sw=e.target.closest('[data-swap]');if(sw){const i=+sw.dataset.swap;S.swapI=S.swapI===i?null:i;renderPlan();return}
+  const lb=e.target.closest('[data-logp]'),sb=e.target.closest('[data-swaprand]');if(!lb&&!sb)return;
   const m=mondayOf(S.pday),w=await getWeek(m),pl=w.days[S.pday];
   if(lb){await logPlanMeal(S.pday,+lb.dataset.logp);renderPlan();return}
-  const i=+sb.dataset.swap,old=pl.meals[i],slot=schedule(S.pday).find(s=>s.code===old.code&&Math.abs(s.t-old.t)<200)||schedule(S.pday)[i];
+  const i=+sb.dataset.swaprand,old=pl.meals[i],slot=slotFor(S.pday,pl,i);S.swapI=null;
   const used=new Set(pl.meals.map(x=>x.rid).filter(Boolean));
   const nm=buildMeal(slot,S.pday,targetsFor(S.pday),h32(uid())%100000,used);pl.meals[i]=nm;saveWeek(m);toast(`Swapped to ${nm.name}`);renderPlan()});
 
