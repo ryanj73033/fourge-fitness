@@ -292,6 +292,7 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 .band button.dark{background:var(--barInk);color:var(--bar)}
 .band .seg{background:#ffffff14}.band .seg button{background:none;border:0;color:var(--barInk)}.band .seg button[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
 .band .track{background:#ffffff1f}.band .stat{background:#ffffff10}.band .stat .mute{color:#b9bab6}
+.band .chk{color:var(--barInk)}.band .quote figcaption{color:#b9bab6}
 .band .meter .mute{color:#b9bab6}.band .left{color:var(--barInk)}
 .card h3,.card h2{letter-spacing:-.2px}
 .card{box-shadow:0 1px 0 #00000008,0 10px 30px -18px #0000002a}
@@ -313,11 +314,10 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
     <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a>
     <a href="#eat" data-v="eat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2 1-3 4-3 8h3"/></svg>Eat out</a>
     <a href="#train" data-v="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Train</a>
-    <a href="#recover" data-v="recover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg>Recharge</a>
-    <a href="#coach" data-v="coach" class="np"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>Coach</a>
+    <a href="#recover" data-v="recover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Coach</a>
     <a href="#profile" data-v="profile" class="np"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</a>
   </nav>
-  <a class="gear" href="#coach" aria-label="Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
+  <a class="gear" href="#recover" aria-label="Coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg></a>
   <a class="gear" href="#profile" aria-label="Profile and goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></a>
 </div></header>
 <main>
@@ -327,7 +327,7 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
   <div class="band">
     <div><p class="small" style="opacity:.7" id="bandDate"></p><h1 id="greet">Good <b>day</b>.</h1><p class="qotd" id="qotd"></p></div>
     <div class="bstats">
-      <a class="bs" href="#recover"><span class="num" id="bsReady">—</span><span class="l">Readiness →</span></a>
+      <a class="bs" href="#log"><span class="num" id="bsReady">—</span><span class="l">g protein left →</span></a>
       <div class="bs"><span class="num" id="bsTrend">—</span><span class="l" id="bsTrendL">Trend weight</span></div>
       <a class="bs" href="#log"><span class="num" id="bsStreak">0</span><span class="l">Day streak →</span></a>
     </div>
@@ -548,54 +548,30 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
 
 <!-- ============ RECOVER ============ -->
 <section class="view" id="v-recover">
-  <div class="band">
-    <div class="row" style="align-items:center;gap:24px">
-      <div style="flex:1 1 280px"><p class="small" style="opacity:.7">Recharge · <span id="rcDate"></span></p><h1 id="rcHead">Ready to <b>train</b>.</h1><p id="rcSub" style="opacity:.82;margin-top:12px;max-width:54ch"></p></div>
-      <div class="score"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="10"/><circle id="rcArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div class="mid"><span class="num" style="font-size:58px;line-height:1" id="rcScore">—</span><span class="small" style="opacity:.7">readiness</span></div></div>
-    </div>
-    <div class="bstats" id="rcParts" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-  </div>
-  <div class="card" id="motiv">
-    <div class="row"><h2>Motivation center</h2><label class="chk sp" style="font-size:14px"><input type="checkbox" id="verseToggle"> Bible verses</label></div>
+  <div class="band" id="motiv">
+    <div class="row"><p class="small" style="opacity:.7">Coach · <span id="rcDate"></span></p><label class="chk sp" style="font-size:14px"><input type="checkbox" id="verseToggle"> Bible verses</label></div>
+    <h1>Stay <b>locked in</b>.</h1>
     <figure class="quote"><blockquote id="mqText"></blockquote><figcaption id="mqRef"></figcaption></figure>
-    <div class="row"><button type="button" id="mqNext">Another one</button><span class="tiny mute sp">Quote of the day changes every morning</span></div>
-    <div class="row" style="margin-top:20px"><h3>Quick tips</h3><div class="seg sp" role="group" aria-label="Tip category" id="tipCats"></div></div>
-    <div class="tips" id="qtips" style="margin-top:12px"></div>
-    <div class="row" style="margin-top:12px"><button type="button" id="tipMore">More tips</button></div>
+    <div class="row"><button type="button" id="mqNext">Another one</button><span class="tiny sp" style="opacity:.6">Quote of the day changes every morning</span></div>
   </div>
   <div class="grid2">
-    <div class="card">
-      <div class="row"><h3>Morning check-in</h3><span class="tiny mute sp" id="ciWhen"></span></div>
-      <form id="ciForm" style="display:grid;gap:14px;margin-top:12px">
-        <label>Hours slept last night<input id="ciSleep" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="e.g. 7.5"></label>
-        <div><span class="small mute" style="font-weight:600">Sleep quality <span class="tiny">(1 poor · 5 great)</span></span><div class="lv" data-k="q"></div></div>
-        <div><span class="small mute" style="font-weight:600">Soreness <span class="tiny">(1 none · 5 very sore)</span></span><div class="lv" data-k="sore"></div></div>
-        <div><span class="small mute" style="font-weight:600">Stress <span class="tiny">(1 calm · 5 high)</span></span><div class="lv" data-k="stress"></div></div>
-        <div><span class="small mute" style="font-weight:600">Energy <span class="tiny">(1 drained · 5 great)</span></span><div class="lv" data-k="energy"></div></div>
-        <button class="go" type="submit">Save check-in</button>
+    <div class="card" style="display:grid;gap:14px;align-content:start">
+      <div class="row"><div><h2>Ask your coach</h2><p class="small mute" style="margin-top:6px">Training, food, macros, what to order, a stalled lift. It sees your goal, today's food and recent workouts.</p></div>
+        <button type="button" class="ghost sp" id="clearChat">New chat</button></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips" id="starters"></div>
+      <form class="composer" id="chatForm">
+        <textarea id="chatIn" rows="1" placeholder="Ask about training or food…" aria-label="Message"></textarea>
+        <button class="go" type="submit" id="chatSend">Send</button>
       </form>
+      <p class="note" id="coachNote">General fitness and nutrition guidance, not medical advice. For pain, injuries or medical conditions, see a professional.</p>
     </div>
-    <div style="display:grid;gap:18px;align-content:start">
-      <div class="card"><h3>Readiness, last 7 days</h3><div class="bars7" id="bars7" style="margin-top:14px"></div></div>
-      <div class="card" id="tomorrow"></div>
+    <div class="card" style="align-content:start">
+      <div class="row"><h3>Quick tips</h3></div>
+      <div class="seg" role="group" aria-label="Tip category" id="tipCats" style="margin-top:10px;flex-wrap:wrap"></div>
+      <div class="tips" id="qtips" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><button type="button" id="tipMore">More tips</button></div>
     </div>
-  </div>
-  <div class="card"><div class="row"><h3>Tonight: fuel tomorrow</h3><span class="small mute sp">From today's food, water, training and check-in</span></div><div class="tips" id="tips" style="margin-top:14px"></div></div>
-  <p class="note">Readiness = sleep (30) + how your body feels (35) + yesterday's fueling (25) + recent training load (10). It's a guide, not a medical measure.</p>
-</section>
-
-<!-- ============ COACH ============ -->
-<section class="view" id="v-coach">
-  <div class="card" style="display:grid;gap:14px">
-    <div class="row"><div><h2>Coach</h2><p class="small mute" style="margin-top:6px">Ask anything about training, nutrition or recovery. It sees your goals, today's intake and recent sessions.</p></div>
-      <button type="button" class="ghost sp" id="clearChat">New chat</button></div>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <div class="chips" id="starters"></div>
-    <form class="composer" id="chatForm">
-      <textarea id="chatIn" rows="1" placeholder="Ask your coach…" aria-label="Message"></textarea>
-      <button class="go" type="submit" id="chatSend">Send</button>
-    </form>
-    <p class="note" id="coachNote">General fitness guidance, not medical advice. For pain, injuries or medical conditions, see a professional.</p>
   </div>
 </section>
 
@@ -1020,15 +996,15 @@ async function getDay(d){if(!S.days[d])S.days[d]=(await store.getDay(d).catch(()
 const saveDay=d=>store.putDay(d,S.days[d]);
 
 /* ================= routing ================= */
-const views=['today','log','plan','eat','train','recover','coach','profile'];
+const views=['today','log','plan','eat','train','recover','profile'];
 let curView='today';
 function route(){
-  let v=location.hash.slice(1);if(v==='foods'){v='profile';setTimeout(()=>$('#foods').scrollIntoView({behavior:'smooth'}),60)}
+  let v=location.hash.slice(1);if(v==='coach')v='recover';if(v==='foods'){v='profile';setTimeout(()=>$('#foods').scrollIntoView({behavior:'smooth'}),60)}
   if(!views.includes(v))v='today';curView=v;
   views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   $$('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  document.body.classList.toggle('nofab',v==='coach'||v==='profile');
-  ({today:renderToday,log:renderToday,plan:renderPlan,eat:renderEat,train:renderTrain,recover:renderRecover,coach:renderCoach,profile:renderProfile})[v]();
+  document.body.classList.toggle('nofab',v==='recover'||v==='profile');
+  ({today:renderToday,log:renderToday,plan:renderPlan,eat:renderEat,train:renderTrain,recover:renderCoachPage,profile:renderProfile})[v]();
   if(v!=='profile')scrollTo({top:0});
 }
 addEventListener('hashchange',route);
@@ -1271,13 +1247,13 @@ $('#eoLog').onclick=async()=>{const place=$('#eoPlace').value.trim(),desc=$('#eo
   const name=[place,desc].filter(Boolean).join(': ');
   await logEntry(today(),{meal:$('#eoMeal').value,name,g:0,k,p:+$('#eoP').value||0,c:+$('#eoC').value||0,f:+$('#eoF').value||0});
   ['#eoPlace','#eoDesc','#eoK','#eoP','#eoC','#eoF'].forEach(x=>$(x).value='');$('#eoMsg').textContent=`Logged ${name}.`;toast('Logged');renderEat()};
-$('#askOther').onclick=()=>{location.hash='coach';setTimeout(()=>{$('#chatIn').value='I’m eating at [restaurant] — what should I order to fit my macros for the rest of today?';$('#chatIn').focus()},80)};
+$('#askOther').onclick=()=>{location.hash='recover';setTimeout(()=>{$('#chatIn').value='I’m eating at [restaurant] — what should I order to fit my macros for the rest of today?';$('#chatIn').focus()},80)};
 
 /* ================= COACH ================= */
 function md(s){const lines=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n');let out='',inl=false;
   for(const l of lines){const m=l.match(/^\s*(?:[-•*]|\d+\.)\s+(.*)/);if(m){if(!inl){out+='<ul>';inl=true}out+=`<li>${m[1]}</li>`}else{if(inl){out+='</ul>';inl=false}out+=l.trim()?l+'<br>':'<br>'}}
   if(inl)out+='</ul>';return out.replace(/(<br>)+$/,'')}
-const STARTERS=['How much protein do I actually need?','My bench has stalled for 3 weeks — what do I change?','What should I eat before a morning lift?','Build me a 4-day upper/lower split','Am I losing weight at a good rate?','Is creatine worth taking?'];
+const STARTERS=['What should I eat for the rest of today?','How much protein do I actually need?','My bench has stalled for 3 weeks — what do I change?','High-protein snack under 300 calories?','What should I eat before a morning lift?','Is creatine worth taking?'];
 function renderCoach(){
   const box=$('#chat');
   box.innerHTML=S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.role==='user'?esc(m.content).replace(/\n/g,'<br>'):md(m.content)}</div>`).join('')
@@ -1297,7 +1273,7 @@ TARGETS (avg): ${b.k} kcal, ${b.p} P, ${b.c} C, ${b.f} F. TODAY (${t.train?'trai
 RECENT BODYWEIGHT: ${bw||'none logged'}. TREND: ${(()=>{const sr=trendSeries();return sr.length?r1(p.units==='imp'?sr[sr.length-1].t*LB:sr[sr.length-1].t):'n/a'})()}.
 TODAY'S CHECK-IN: ${day.rec?`sleep ${day.rec.sleep??'?'} h, quality ${day.rec.q}/5, soreness ${day.rec.sore}/5, stress ${day.rec.stress}/5, energy ${day.rec.energy}/5`:'not done'}. Water today: ${r0((day.water||0)/1000*10)/10} L of ${t.water} L.
 RECENT SESSIONS:\n${ws||'none logged'}
-The app also has: a Recharge tab (readiness score, morning check-in, motivation center), a weight trend with an adaptive expenditure estimate, barcode/label/meal-photo logging, weekly meal plans, a meal-prep guide, a grocery list, and an Eat Out guide (Chipotle, Chick-fil-A, Subway, Panda Express, CAVA, Starbucks, McDonald's).`;
+The app also has: a Coach tab (this chat, motivation and quick tips), a weight trend with an adaptive expenditure estimate, barcode/label/meal-photo logging, weekly meal plans, a meal-prep guide, a grocery list, and an Eat Out guide (Chipotle, Chick-fil-A, Subway, Panda Express, CAVA, Starbucks, McDonald's).`;
 }
 let chatCtl=null;
 async function sendChat(text){
@@ -1468,7 +1444,7 @@ function renderBand(){
   $('#bsTrend').textContent=sr.length?r1(imp?sr[sr.length-1].t*LB:sr[sr.length-1].t):'—';$('#bsTrendL').textContent=`Trend weight (${imp?'lb':'kg'})`;
   $('#bsStreak').textContent=logStreak();
   const q=quoteOfDay();$('#qotd').textContent=`“${q.t}”${q.r?` — ${q.r}`:''}`;
-  readiness(today()).then(r=>{$('#bsReady').textContent=r.score});
+  getDay(today()).then(dy=>{$('#bsReady').textContent=Math.max(0,r0(targetsFor(today()).p-sum(dy.foods).p))});
 }
 
 /* ================= weight trend & adaptive expenditure ================= */
@@ -1541,29 +1517,7 @@ async function readiness(d){
 }
 const band=s=>s>=80?['Primed to <b>push</b>.','Everything lines up. A good day to chase a top set or a PR.']:s>=65?['Ready to <b>train</b>.','Train as planned; keep your warm-ups honest.']:s>=45?['Train, but <b>dial it back</b>.','Keep the session, trim a set or two, or cap your effort at RPE 7–8.']:['Today is for <b>recovery</b>.','Go light, take a walk or swap in mobility work. Fuel and sleep will do more than another hard session.'];
 S.ci={};
-async function renderRecover(){
-  await ensureRecent();
-  const d=today(),r=await readiness(d),day=await getDay(d);
-  $('#rcDate').textContent=nice(d);$('#rcScore').textContent=r.score;
-  const [h,sub]=band(r.score);$('#rcHead').innerHTML=h;
-  $('#rcSub').textContent=sub+(r.rec?'':' Do your morning check-in below for an accurate score.');
-  const C=2*Math.PI*52;$('#rcArc').setAttribute('stroke-dasharray',`${r.score/100*C} ${C}`);
-  $('#rcParts').innerHTML=[['Sleep',r.parts.sleep,30],['Body',r.parts.body,35],['Fuel',r.parts.fuel,25],['Load',r.parts.load,10]].map(([n,v,m])=>`<div class="bs"><span class="num" style="font-size:28px">${r0(v)}<span style="font-size:15px;opacity:.6">/${m}</span></span><span class="l">${n}</span></div>`).join('');
-  // check-in form
-  const rec=day.rec||{};S.ci={q:rec.q||0,sore:rec.sore||0,stress:rec.stress||0,energy:rec.energy||0};
-  $('#ciSleep').value=rec.sleep??'';$('#ciWhen').textContent=day.rec?'Saved for today':'Not done today';
-  $$('#ciForm .lv').forEach(g=>{const k=g.dataset.k;g.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-lv="${n}" aria-pressed="${S.ci[k]===n}" aria-label="${k} ${n}">${n}</button>`).join('')});
-  // 7-day bars
-  const days=[...Array(7)].map((_,i)=>addDays(d,i-6)),scores=await Promise.all(days.map(x=>readiness(x)));
-  $('#bars7').innerHTML=days.map((x,i)=>`<div><b>${scores[i].rec||scores[i].fedYesterday?scores[i].score:'–'}</b><span class="col"><i style="height:${scores[i].rec||scores[i].fedYesterday?scores[i].score:4}%;opacity:${x===d?1:.55}"></i></span><span>${DAYN[dow(x)]}</span></div>`).join('');
-  renderTomorrow();renderMotivation();
-  const tips=await recoveryTips();
-  $('#tips').innerHTML=tips.map(t=>`<div class="tip"><span class="ic">${esc(t.ic)}</span><div><div class="row" style="gap:8px"><h4>${esc(t.title)}</h4><span class="tag sp">${esc(t.tag)}</span></div><p class="small mute">${esc(t.body)}</p></div></div>`).join('');
-}
-$('#ciForm').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const k=b.closest('.lv').dataset.k;S.ci[k]=+b.dataset.lv;
-  b.closest('.lv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-$('#ciForm').addEventListener('submit',async e=>{e.preventDefault();const day=await getDay(today()),sl=$('#ciSleep').value;
-  day.rec={sleep:sl===''?null:+sl,q:S.ci.q||3,sore:S.ci.sore||3,stress:S.ci.stress||3,energy:S.ci.energy||3};saveDay(today());toast('Check-in saved');renderRecover()});
+function renderCoachPage(){$('#rcDate').textContent=nice(today());renderMotivation();renderCoach()}
 async function renderTomorrow(){
   const tm=addDays(today(),1),t=targetsFor(tm),w=await getWeek(mondayOf(tm)),pl=w.days[tm];
   $('#tomorrow').innerHTML=`<div class="row"><h3>Tomorrow</h3><span class="tag ${t.train?'hot':''} sp">${t.train?'Training day':'Rest day'}</span></div>
@@ -1656,7 +1610,7 @@ function renderSheet(){
   }
   $('#sheet').innerHTML=h;
 }
-const rerender=()=>({today:renderToday,eat:renderEat,recover:renderRecover})[curView]?.();
+const rerender=()=>({today:renderToday,eat:renderEat})[curView]?.();
 $('#sheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
   if(a==='close')return closeSheet();
@@ -1853,7 +1807,7 @@ function winsFor(d){
     ['log','Log 3 meals or snacks',(day.foods||[]).length>=3],
     ['log',`Hit ${t.p} g protein`,s.p>=t.p*.9],
     ['water','Drink your water',(day.water||0)>=t.water*1000*.95],
-    t.train?['train','Train today',S.workouts.some(w=>w.date===d)]:['recover','Morning check-in',!!day.rec]];
+    t.train?['train','Train today',S.workouts.some(w=>w.date===d)]:['log','Stay within your calories',s.k>0&&s.k<=t.k*1.05]];
 }
 async function renderWins(){
   const d=today();await getDay(d);const items=winsFor(d),done=items.filter(x=>x[2]).length,C=2*Math.PI*52;
