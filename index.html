@@ -5,26 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FORGE">
-<meta name="theme-color" content="#121316">
+<meta name="theme-color" content="#05070b">
 <title>FORGE</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="description" content="FORGE: macro tracking, meal plans, recovery and an AI coach for people who lift.">
+<meta name="description" content="FORGE: macro tracking, meal plans, training programs and an AI coach for people who lift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a strength coach's logbook — direct, numeric, confident, never cute.
-   IDEA: the forge: raw inputs (food, reps) hammered into a plan. Ember on cold steel.
+   IDEA: the forge: raw inputs (food, reps) hammered into a plan. A blue flame on black steel; progress shown as XP and ranks.
    PICTURE: Today opens on a big calorie ring + macro bars; Plan is a timed day timeline.
-   COLOUR and TYPE: steel white / forge black, one ember accent; Archivo wide for the brand, condensed for numbers.
+   COLOUR and TYPE: black steel with one electric-blue accent (blue flame); Archivo wide for the brand, condensed for numbers.
    LAYOUT: sticky top bar on desktop, app-style bottom tab bar on phones; one working column of cards. */
-:root{color-scheme:light dark;
---bg:light-dark(#f2f1ee,#0e0f11);--card:light-dark(#ffffff,#17191c);--ink:light-dark(#121316,#f2f1ee);
---mute:light-dark(#5f6268,#9b9ea4);--line:light-dark(#dcdbd5,#2a2d31);--soft:light-dark(#eceae5,#21242800);--soft:light-dark(#eceae5,#212428);
---acc:light-dark(#e8470f,#ff5a1f);--accInk:#fff;--p:light-dark(#d93d22,#ff6b4a);--c:light-dark(#2457e6,#7a9dff);--f:light-dark(#b07a00,#f2b705);--ok:light-dark(#11814a,#3fcf82);
---bar:#121316;--barInk:#f2f1ee}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#05070b;--card:#0c1119;--ink:#eef3ff;--mute:#8d99ad;--line:#1b2433;--soft:#141c28;
+--acc:#1f63e6;--accT:#5ea4ff;--accInk:#fff;--glow:#2f7bff;
+--p:#ff6b8b;--c:#38d3ff;--f:#ffc53d;--ok:#34e3a0;
+--bar:#070a10;--barInk:#eef3ff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -52,7 +51,7 @@ nav a[aria-current]{background:var(--acc);color:var(--accInk);opacity:1}
   nav{position:fixed;left:0;right:0;bottom:0;background:var(--bar);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid #2a2d31}
   nav a{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 2px;border-radius:12px;flex:1;justify-content:center}
   nav a.np{display:none}
-  nav a[aria-current]{background:none;color:var(--acc)}
+  nav a[aria-current]{background:none;color:var(--accT)}
   main{padding-bottom:110px!important}
 }
 main{max-width:1200px;margin:auto;padding:22px max(4vw,14px) 70px}
@@ -68,11 +67,11 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 textarea{resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
-button.go{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+button.go{background:var(--acc);border-color:var(--accT);color:var(--accInk)}
 button.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 button.ghost{background:none}
 button.x{min-height:36px;min-width:36px;padding:0 10px;background:none;border:0;color:var(--mute);font-size:20px;line-height:1}
-button.x:hover{color:var(--acc)}
+button.x:hover{color:var(--accT)}
 button:disabled{opacity:.5;cursor:default}
 .f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -81,7 +80,7 @@ button:disabled{opacity:.5;cursor:default}
 .tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
 .tag.hot{background:var(--acc);color:var(--accInk)}
 .tag.okk{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.tag.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.tag.warn{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--accT)}
 .empty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
 .mc{font-size:13px;color:var(--mute);white-space:nowrap}
 .mc b{font-weight:700;color:var(--ink)}.mc .P{color:var(--p)}.mc .C{color:var(--c)}.mc .F{color:var(--f)}
@@ -112,7 +111,7 @@ button:disabled{opacity:.5;cursor:default}
 .setup li{display:flex;gap:12px;align-items:center;background:#ffffff12;border-radius:12px;padding:10px 12px}
 .setup li .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#ffffff22;flex:none}
 .setup li.done .n{background:var(--ok);color:#0e0f11}
-.setup li button{margin-left:auto;background:var(--acc);border-color:var(--acc);color:#fff;min-height:38px;padding:4px 14px}
+.setup li button{margin-left:auto;background:var(--acc);border-color:var(--accT);color:#fff;min-height:38px;padding:4px 14px}
 .setup li.done button{display:none}
 .mealhd{display:flex;justify-content:space-between;gap:8px;margin:16px 0 4px;font-weight:800;font-stretch:82%;font-size:17px;flex-wrap:wrap}
 ul.list{list-style:none;margin:0;padding:0}
@@ -123,7 +122,7 @@ ul.list li .nm{flex:1}
 .days button{border-radius:14px;padding:8px 2px;min-height:64px;display:grid;gap:1px;justify-items:center;font-size:13px;background:var(--card)}
 .days button b{font-size:19px;font-stretch:75%}
 .days button i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.3px;color:var(--mute)}
-.days button.tr i{color:var(--acc)}
+.days button.tr i{color:var(--accT)}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .days button[aria-pressed=true] i{color:inherit;opacity:.8}
 .meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -151,14 +150,14 @@ details.steps ol{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;font-size
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 .groc h4{margin:16px 0 6px}
 .groc label{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink);font-weight:500;padding:7px 0;border-top:1px solid var(--line);min-height:44px}
-.groc input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--acc)}
+.groc input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--accT)}
 .groc label.got span{text-decoration:line-through;color:var(--mute)}
 .groc .amt{margin-left:auto;font-weight:700;white-space:nowrap;text-align:right}
 /* Food picker */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:6px 14px;font-weight:600;background:var(--card)}
 .chip.fav{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip.fav::before{content:"★ ";color:var(--acc)}
+.chip.fav::before{content:"★ ";color:var(--accT)}
 .chip.never{text-decoration:line-through;color:var(--mute);background:var(--soft);border-style:dashed}
 .chip.never::before{content:"✕ "}
 .chip:disabled{opacity:.35;text-decoration:line-through}
@@ -172,7 +171,7 @@ details.steps ol{margin:4px 0 0;padding-left:22px;display:grid;gap:6px;font-size
 .orders{display:grid;gap:12px}
 @media(min-width:760px){.orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .order{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start;background:var(--card)}
-.order .ch{font-size:12px;font-weight:800;color:var(--acc);letter-spacing:.2px}
+.order .ch{font-size:12px;font-weight:800;color:var(--accT);letter-spacing:.2px}
 .left{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
 .left b{font-size:22px;font-stretch:72%}
 /* Coach */
@@ -201,11 +200,11 @@ details.sess td:last-child{text-align:right}
 .tgt .num{font-size:clamp(24px,4.5vw,34px);display:block;line-height:1.1}
 .dow{display:flex;gap:6px;flex-wrap:wrap}
 .dow button{min-width:48px;min-height:42px;padding:4px 10px}
-.dow button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.dow button[aria-pressed=true]{background:var(--acc);border-color:var(--accT);color:#fff}
 .chk{display:flex;gap:9px;align-items:center;font-size:15px;color:var(--ink);font-weight:600;flex-direction:row}
-.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--acc)}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--accT)}
 .note{font-size:13px;color:var(--mute)}
-.band{background:var(--bar);color:var(--barInk);border-radius:22px;padding:clamp(20px,3.4vw,34px);display:grid;gap:20px;position:relative;overflow:hidden;isolation:isolate}
+.band{background:radial-gradient(120% 140% at 100% 0%,#123a7a 0%,#0a1a38 32%,#070b14 62%,#05070b 100%);border:1px solid #1a2d50;box-shadow:0 20px 60px -30px #1f63e680;color:var(--barInk);border-radius:22px;padding:clamp(20px,3.4vw,34px);display:grid;gap:20px;position:relative;overflow:hidden;isolation:isolate}
 .band::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),transparent 68%);opacity:.45;z-index:-1;pointer-events:none}
 .band h1{font-size:clamp(36px,5.6vw,60px);font-weight:300;font-stretch:112%;letter-spacing:-.5px;line-height:1}
 .band h1 b{font-weight:850}
@@ -254,17 +253,17 @@ body.nofab .fab{display:none}
 .wring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .win{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);min-height:48px}
 .win .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-weight:900;font-size:14px}
-.win.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.win.done .ck{background:var(--ok);border-color:var(--ok);color:#04130c}
 .win.done .wt{color:var(--mute);text-decoration:line-through}
 .win button{min-height:36px;padding:4px 14px;margin-left:auto}
-.perfect{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);border-radius:14px;padding:10px 14px;font-weight:800}
+.perfect{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--accT);border-radius:14px;padding:10px 14px;font-weight:800}
 @media(prefers-reduced-motion:no-preference){.perfect{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
 .quote{margin:14px 0 12px;border-left:4px solid var(--acc);padding:4px 0 4px 16px}
 .quote blockquote{margin:0;font-size:clamp(20px,3.2vw,26px);line-height:1.3;font-weight:400;font-stretch:96%}
 .quote figcaption{margin-top:8px;color:var(--mute);font-size:14px;font-weight:700}
 .set{grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 44px 30px!important}
 .set .dn{min-height:40px;min-width:40px;padding:0;border-radius:12px;font-size:18px}
-.set .dn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.set .dn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#04130c}
 .set.done input{opacity:.6}
 .restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:45;background:var(--bar);color:var(--barInk);border-radius:999px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0005;width:min(420px,calc(100% - 24px))}
 @media(max-width:860px){.restbar{bottom:calc(84px + env(safe-area-inset-bottom))}}
@@ -297,15 +296,67 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 .card h3,.card h2{letter-spacing:-.2px}
 .card{box-shadow:0 1px 0 #00000008,0 10px 30px -18px #0000002a}
 main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var(--acc) 7%,transparent),transparent)}
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(60% 50% at 50% 45%,#0f2e66 0%,#071022 45%,#03050a 100%);display:grid;place-items:center;transition:opacity .55s ease,visibility .55s}
+#splash.out{opacity:0;visibility:hidden}
+.spl{display:grid;justify-items:center;gap:14px;color:#eef3ff}
+.spLogo{width:92px;height:92px;filter:drop-shadow(0 0 28px #2f7bffaa)}
+.spWord{font-size:56px;font-weight:900;font-stretch:125%;letter-spacing:10px;padding-left:10px}
+.spTag{font-size:14px;letter-spacing:4px;text-transform:uppercase;color:#9fc6ff;font-weight:700}
+.spBar{display:block;width:160px;height:3px;border-radius:3px;background:#ffffff18;overflow:hidden;margin-top:10px}.spBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1f63e6,#9fd0ff);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .spLogo{animation:spIn .8s cubic-bezier(.2,.9,.2,1.2) both}
+ .spFlame{transform-origin:22px 11px;animation:flick 0.9s ease-in-out .5s infinite alternate}
+ .spWord{animation:spTrack 1s cubic-bezier(.2,.8,.2,1) .15s both}
+ .spTag{animation:spFade .6s ease .6s both}
+ .spBar i{animation:spLoad 1.5s cubic-bezier(.6,0,.2,1) .2s both}
+ @keyframes spIn{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
+ @keyframes flick{from{transform:scale(1)}to{transform:scale(1.18,1.3)}}
+ @keyframes spTrack{from{opacity:0;letter-spacing:30px;filter:blur(8px)}to{opacity:1;letter-spacing:10px;filter:none}}
+ @keyframes spFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes spLoad{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .view.on>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}.view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}.view.on>*:nth-child(4){animation-delay:.12s}
+ @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+header{border-bottom:1px solid #121a28;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bar) 88%,transparent)!important}
+.card{background:linear-gradient(180deg,#0e1520,#0b1018);border-color:var(--line);box-shadow:0 1px 0 #ffffff06 inset,0 18px 40px -28px #000}
+button.go{box-shadow:0 8px 24px -10px #2f7bffcc}
+button.go:hover{filter:brightness(1.12)}
+nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
+@media(max-width:860px){nav{background:color-mix(in srgb,#070a10 92%,transparent)!important;backdrop-filter:blur(14px);border-top-color:#141c2a!important}nav a[aria-current]{box-shadow:none}nav a[aria-current] svg{filter:drop-shadow(0 0 8px #2f7bff)}}
+.lvl{border-color:#1c3360;background:radial-gradient(120% 120% at 0% 0%,#10244a 0%,#0b1220 55%)}
+.lvlTop{display:flex;gap:16px;align-items:center}
+.emb{position:relative;width:74px;height:74px;flex:none;filter:drop-shadow(0 6px 18px #2f7bff66)}.emb svg{width:100%;height:100%}
+.emb b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff}
+.xpbar{height:10px;border-radius:10px;background:#ffffff12;overflow:hidden;margin-top:10px}
+.xpbar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#1f63e6,#5ea4ff,#9fd0ff);box-shadow:0 0 14px #2f7bff}
+.bdg{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.bdg summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:800}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px;opacity:.5}
+.badge.on{opacity:1;border-color:#2a4f94;background:linear-gradient(160deg,#12305f,#0b1424)}
+.badge .bi{font-size:20px;color:var(--mute)}.badge.on .bi{color:#7cc4ff;text-shadow:0 0 12px #2f7bff}
+.recap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.recap>div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px}
+.recap b{font-size:26px;color:#fff}.recap span{font-size:12px;color:var(--mute);line-height:1.25}
+@media(max-width:600px){.recap{grid-template-columns:repeat(2,minmax(0,1fr))}.recap>div:last-child{grid-column:span 2}}
+.cele{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:#02040acc;backdrop-filter:blur(4px);transition:opacity .35s}
+.cele.out{opacity:0}.cele canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celeBox{position:relative;display:grid;gap:6px;justify-items:center;text-align:center;padding:28px 34px;border-radius:24px;background:radial-gradient(120% 120% at 50% 0%,#1a4aa0,#0a1530 70%);border:1px solid #3b6fd0;box-shadow:0 0 80px -10px #2f7bff;color:#fff;max-width:86vw}
+.celeBox b{font-size:clamp(34px,8vw,52px);font-weight:900;font-stretch:115%;line-height:1}
+.celeBox span:last-child{color:#cfe2ff;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.celeBox{animation:pop .5s cubic-bezier(.2,1.4,.3,1) both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spl">
+  <svg class="spLogo" viewBox="0 0 32 32"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="#eef3ff"/><path class="spFlame" d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="#5ea4ff"/></svg>
+  <b class="spWord">FORGE</b><span class="spTag">Train. Fuel. Level up.</span><i class="spBar"><i></i></i></div></div>
 <header><div class="bar">
   <a class="brand" href="#today" aria-label="FORGE home">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="currentColor"/><path d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="var(--acc)"/></svg>
-    <span><b>FORGE</b><small>train · fuel · recover</small></span>
+    <span><b>FORGE</b><small>train · fuel · level up</small></span>
   </a>
   <span id="status">Loading…</span>
   <nav aria-label="Main">
@@ -332,7 +383,9 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
       <a class="bs" href="#log"><span class="num" id="bsStreak">0</span><span class="l">Day streak →</span></a>
     </div>
   </div>
+  <div class="card lvl" id="lvlCard"></div>
   <div class="card" id="winsCard"></div>
+  <div class="card" id="recapCard"></div>
   <div class="setup" id="setup" hidden>
     <div class="row"><h3 style="color:inherit">Set up FORGE</h3><span class="tiny sp" style="opacity:.7">Takes about 3 minutes</span></div>
     <ol>
@@ -379,11 +432,11 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
   </div>
   <div class="grid2">
     <div class="card">
-      <div class="row"><h3>Today's plan</h3><a class="sp small" href="#plan" style="color:var(--acc);font-weight:700">Full plan →</a></div>
+      <div class="row"><h3>Today's plan</h3><a class="sp small" href="#plan" style="color:var(--accT);font-weight:700">Full plan →</a></div>
       <div id="todayPlan" style="margin-top:10px"></div>
     </div>
     <div class="card">
-      <div class="row"><h3>Food log</h3><a class="sp small" href="#log" style="color:var(--acc);font-weight:700">Open food log →</a></div>
+      <div class="row"><h3>Food log</h3><a class="sp small" href="#log" style="color:var(--accT);font-weight:700">Open food log →</a></div>
       <div id="todayLogSum" style="margin-top:10px"></div>
     </div>
   </div>
@@ -654,7 +707,7 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
   <div class="card" id="acctCard" hidden>
     <h3>Account</h3>
     <p class="small mute" style="margin-top:6px">Signed in as <b id="acctEmail" style="color:var(--ink)"></b>. Your data syncs across every device you sign in on.</p>
-    <div class="row" style="margin-top:12px"><button type="button" id="signOut">Sign out</button><button type="button" class="ghost" id="delAcct" style="color:var(--acc)">Delete my account</button></div>
+    <div class="row" style="margin-top:12px"><button type="button" id="signOut">Sign out</button><button type="button" class="ghost" id="delAcct" style="color:var(--accT)">Delete my account</button></div>
     <p class="tiny mute" style="margin-top:8px"><a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms</a></p>
   </div>
   <p class="small mute">Targets use the Mifflin-St Jeor equation and common sports-nutrition ranges (protein 1.8–2.2 g/kg, fat ≥ 25% of calories). They're a starting point, not medical advice: adjust by how your weight actually trends over 2–3 weeks.</p>
@@ -1336,7 +1389,7 @@ $('#wForm').addEventListener('submit',e=>{e.preventDefault();const D=S.draft;
   {const P=curProgram(),pg=S.profile.program;if(D.prog&&P&&pg){pg.next=(D.prog.day+1)%P.days.length;pg.done=(pg.done||0)+1;store.putProfile(S.profile)}}
   stopRest();
   S.workouts.push(w);S.workouts.sort((a,b)=>b.date.localeCompare(a.date));store.putWorkout(w);
-  S.draft=newDraft();LS.del('draft');renderDraft();$('#wMsg').textContent=`Saved “${w.name}” — ${ex.length} exercise${ex.length>1?'s':''}.`;if(prs.length){toast(`New PR: ${prs[0].name} ${prs[0].w}×${prs[0].r}`);$('#wMsg').textContent+=` New personal record${prs.length>1?'s':''}: ${prs.map(p=>`${p.name} ${p.w}×${p.r}`).join(', ')}.`}else toast('Session saved');renderTrain()});
+  S.draft=newDraft();LS.del('draft');renderDraft();$('#wMsg').textContent=`Saved “${w.name}” — ${ex.length} exercise${ex.length>1?'s':''}.`;if(prs.length){S.profile.hadPR=true;celebrate('New PR',`${prs[0].name} ${prs[0].w}×${prs[0].r}`);$('#wMsg').textContent+=` New personal record${prs.length>1?'s':''}: ${prs.map(p=>`${p.name} ${p.w}×${p.r}`).join(', ')}.`}else toast('Session saved');renderTrain();updateProgress(!!prs.length)});
 const vol=w=>w.ex.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+s.w*s.r,0),0);
 function renderTrain(keep){
   if(!S.draft)S.draft=LS.get('draft')||newDraft();if(keep!==true)renderDraft();
@@ -1523,7 +1576,7 @@ async function renderTomorrow(){
   $('#tomorrow').innerHTML=`<div class="row"><h3>Tomorrow</h3><span class="tag ${t.train?'hot':''} sp">${t.train?'Training day':'Rest day'}</span></div>
   <p class="small mute" style="margin-top:6px">${t.k.toLocaleString()} kcal · ${t.p} g P · ${t.c} g C · ${t.f} g F${t.train?` · session at ${fmtT(toMin(S.profile.trainTime))} ${ampm(toMin(S.profile.trainTime))}`:''}</p>
   ${pl?`<ul class="list" style="margin-top:8px">${pl.meals.map(m=>`<li><span class="num" style="font-size:15px;min-width:4.6em">${fmtT(m.t)} ${ampm(m.t)}</span><span class="nm small"><b>${esc(m.name)}</b>${m.role?` <span class="mute">· ${m.role}-workout</span>`:''}</span></li>`).join('')}</ul>
-  <p class="small" style="margin-top:10px"><b>Prep tonight:</b> ${esc(prepTonight(pl))}</p>`:'<div class="empty" style="margin-top:10px">No plan for tomorrow yet. <a href="#plan" style="color:var(--acc);font-weight:700">Build your week</a></div>'}`;
+  <p class="small" style="margin-top:10px"><b>Prep tonight:</b> ${esc(prepTonight(pl))}</p>`:'<div class="empty" style="margin-top:10px">No plan for tomorrow yet. <a href="#plan" style="color:var(--accT);font-weight:700">Build your week</a></div>'}`;
 }
 function prepTonight(pl){const b=pl.meals[0],ck=b.items.filter(i=>i.id&&COOK[i.id]).map(i=>i.food.toLowerCase());
   return ck.length?`cook the ${ck.join(' and ')} for your ${b.slot.toLowerCase()} (${b.name}) so the morning is grab-and-go.`:`set out what you need for ${b.name}; it takes about ${b.prep||5} minutes.`}
@@ -1820,6 +1873,7 @@ async function renderWins(){
     <div>${done===items.length?`<div class="perfect"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3c4 4 8 8 8 14a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 2 5 4 5-1-4 0-7 2-10z" fill="currentColor"/></svg>Perfect day. Keep the streak going tomorrow.</div>`:''}
       ${items.map(([a,l,ok])=>`<div class="win ${ok?'done':''}"><span class="ck" aria-hidden="true">${ok?'✓':''}</span><span class="wt">${esc(l)}</span>${ok?'':`<button type="button" data-win="${a}">${btn[a]}</button>`}</div>`).join('')}</div>
   </div>`;
+  updateProgress();renderRecap();
 }
 $('#winsCard').addEventListener('click',async e=>{const b=e.target.closest('[data-win]');if(!b)return;const a=b.dataset.win;
   if(a==='weigh'){$('#weighCard').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#wiVal').focus(),400)}
@@ -2099,6 +2153,88 @@ $('#eoResult').addEventListener('click',async e=>{const b=e.target.closest('butt
   day.foods=day.foods.filter(x=>x.id!==S.eoLast.id);saveDay(d);const en=S.eoLast.entry;S.eoLast=null;$('#eoResult').innerHTML='';
   if(b.id==='eoEdit')openSheet({mode:'meal',title:en.name,name:en.name,items:en.items||[{food:en.name,g:0,k:en.k,p:en.p,c:en.c,f:en.f}],note:'Change anything that was different, then log it.',date:d});
   else toast('Removed');renderEat()});
+
+/* ================= levels, badges, celebrations, weekly recap ================= */
+const RANKS=[[1,'Rookie'],[5,'Iron'],[10,'Bronze'],[15,'Steel'],[20,'Titanium'],[30,'Legend']];
+const xpFor=L=>50*(L-1)*L;                       // total XP needed to reach level L
+const levelOf=xp=>{let L=1;while(xpFor(L+1)<=xp)L++;return L};
+const rankOf=L=>RANKS.filter(r=>L>=r[0]).pop()[1];
+function dayXP(d){const day=S.days[d];if(!day||!(day.foods||[]).length&&!(day.water)&&!S.workouts.some(w=>w.date===d)&&!(S.profile.bw||[]).some(x=>x.d===d))return 0;
+  const w=winsFor(d),done=w.filter(x=>x[2]).length;return done*20+(done===w.length?50:0)+S.workouts.filter(x=>x.date===d).length*40}
+const totalXP=()=>Object.values(S.profile.xp||{}).reduce((a,b)=>a+b,0);
+const BADGES=[
+ ['first','First rep','Log your first meal or workout',p=>p.logged],
+ ['streak7','On a roll','Log food 7 days in a row',p=>p.streak>=7],
+ ['streak30','Locked in','Log food 30 days in a row',p=>p.streak>=30],
+ ['perfect','Perfect day','Finish every win in one day',p=>p.perfect>=1],
+ ['perfect7','Perfect week','7 perfect days in a row',p=>p.perfect>=7],
+ ['w10','Regular','Log 10 workouts',p=>p.wk>=10],
+ ['w50','Gym rat','Log 50 workouts',p=>p.wk>=50],
+ ['pr','New best','Set a personal record',p=>p.pr],
+ ['ton','100K club','Lift 100,000 total across all sessions',p=>p.ton>=1e5],
+ ['protein','Protein pro','Hit your protein 7 days in a row',p=>p.prot>=7],
+ ['weigh','Scale habit','Weigh in 14 times',p=>p.weigh>=14],
+ ['lvl10','Bronze rank','Reach level 10',p=>p.level>=10]];
+function badgeStats(){const d=today();
+  let perfect=0;for(let i=0;i<200;i++){const dd=addDays(d,-i);if(!S.days[dd]){if(i===0)continue;break}if(winsFor(dd).every(x=>x[2]))perfect++;else if(i>0)break}
+  let prot=0;for(let i=0;i<60;i++){const dd=addDays(d,-i),v=S.days[dd];if(!v){if(i===0)continue;break}if(sum(v.foods||[]).p>=targetsFor(dd).p*.9)prot++;else if(i>0)break}
+  const ton=S.workouts.reduce((a,w)=>a+(w.ex||[]).reduce((b,e)=>b+(e.sets||[]).reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0),0),0);
+  return{logged:Object.values(S.days).some(v=>v&&(v.foods||[]).length)||S.workouts.length>0,streak:logStreak(),perfect:Math.max(perfect,S.profile.bestPerfect||0),wk:S.workouts.length,
+    pr:!!S.profile.hadPR,ton,prot:Math.max(prot,S.profile.bestProt||0),weigh:(S.profile.bw||[]).length,level:levelOf(totalXP())}}
+let progBusy=false;
+async function updateProgress(quiet){
+  if(progBusy)return;progBusy=true;
+  try{await ensureRecent();const p=S.profile;p.xp=p.xp||{};p.badges=p.badges||{};let changed=false;
+    Object.keys(S.days).forEach(d=>{if(d>today())return;const x=dayXP(d);if((p.xp[d]||0)!==x&&(x>0||p.xp[d])){p.xp[d]=x;changed=true}});
+    const st=badgeStats();if(st.perfect>(p.bestPerfect||0)){p.bestPerfect=st.perfect;changed=true}if(st.prot>(p.bestProt||0)){p.bestProt=st.prot;changed=true}
+    const fresh=BADGES.filter(([id,,,t])=>!p.badges[id]&&t(st));fresh.forEach(([id])=>{p.badges[id]=today();changed=true});
+    const L=levelOf(totalXP()),seen=p.lvlSeen||0;if(L!==seen){p.lvlSeen=L;changed=true}
+    const perfectToday=winsFor(today()).every(x=>x[2]);
+    if(changed)store.putProfile(p);
+    if(!quiet&&seen){
+      if(L>seen)celebrate(`Level ${L}`,`${rankOf(L)} rank${rankOf(L)!==rankOf(seen)?' unlocked':''}. Keep stacking days.`);
+      else if(fresh.length)celebrate(fresh[0][1],fresh[0][2]);
+      else if(perfectToday&&p.perfectSeen!==today()){p.perfectSeen=today();store.putProfile(p);celebrate('Perfect day','Every win done. That’s how progress is built.')}
+    }else if(!seen&&fresh.length&&!quiet)celebrate(fresh[0][1],fresh[0][2]);
+    if(perfectToday&&quiet)p.perfectSeen=today();
+  }finally{progBusy=false}
+  if(curView==='today'||curView==='log')renderLevel();
+}
+function renderLevel(){const el=$('#lvlCard');if(!el)return;
+  const xp=totalXP(),L=levelOf(xp),a=xpFor(L),b=xpFor(L+1),pct=Math.round((xp-a)/(b-a)*100),todayXP=(S.profile.xp||{})[today()]||0,bd=S.profile.badges||{};
+  const got=BADGES.filter(x=>bd[x[0]]).length;
+  el.innerHTML=`<div class="lvlTop"><div class="emb" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M50 4 90 27v46L50 96 10 73V27z" fill="url(#eg)"/><path d="M50 14 81 32v36L50 86 19 68V32z" fill="#05070b" opacity=".55"/></svg><b class="num">${L}</b></div>
+    <div style="flex:1"><span class="tiny mute" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:800">${rankOf(L)} rank</span><h3 style="margin-top:2px">Level ${L}</h3>
+    <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Progress to level ${L+1}"><i style="width:${pct}%"></i></div>
+    <div class="row small mute" style="margin-top:6px"><span><b style="color:var(--ink)">${xp-a}</b> / ${b-a} XP to level ${L+1}</span><span class="sp" style="color:var(--accT);font-weight:800">+${todayXP} XP today</span></div></div></div>
+    <details class="bdg"><summary><span>Badges</span><span class="mute small">${got} of ${BADGES.length}</span></summary>
+    <div class="bgrid">${BADGES.map(([id,n,dsc])=>`<div class="badge ${bd[id]?'on':''}" title="${esc(dsc)}"><span class="bi" aria-hidden="true">${bd[id]?'★':'☆'}</span><b>${esc(n)}</b><span class="tiny mute">${esc(dsc)}</span></div>`).join('')}</div>
+    <p class="tiny mute" style="margin-top:10px">Earn XP for every win: logging, protein, water, weigh-ins and workouts. Finish all of them for a perfect-day bonus.</p></details>`;
+}
+async function renderRecap(){const el=$('#recapCard');if(!el)return;await ensureRecent();
+  const d=today(),mon=mondayOf(d),days=[...Array(7)].map((_,i)=>addDays(mon,i)).filter(x=>x<=d);
+  const ws=S.workouts.filter(w=>w.date>=mon&&w.date<=d),vol=ws.reduce((a,w)=>a+(w.ex||[]).reduce((b,e)=>b+(e.sets||[]).reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0),0),0);
+  const logged=days.filter(x=>S.days[x]&&(S.days[x].foods||[]).length);
+  const avgK=logged.length?Math.round(logged.reduce((a,x)=>a+sum(S.days[x].foods).k,0)/logged.length):0,avgT=logged.length?Math.round(logged.reduce((a,x)=>a+targetsFor(x).k,0)/logged.length):0;
+  const protHit=logged.filter(x=>sum(S.days[x].foods).p>=targetsFor(x).p*.9).length,wxp=days.reduce((a,x)=>a+((S.profile.xp||{})[x]||0),0);
+  const imp=S.profile.units==='imp',k=v=>v>=10000?r1(v/1000)+'k':String(Math.round(v));
+  el.innerHTML=`<div class="row"><h3>Your week so far</h3><span class="small mute sp">${nice(mon)} – today</span></div>
+  <div class="recap">${[[ws.length,'workouts'],[k(vol),`${imp?'lb':'kg'} lifted`],[logged.length?`${avgK}`:'—',logged.length?`avg kcal (target ${avgT})`:'avg kcal'],[`${protHit}/${days.length}`,'protein days'],[`+${wxp}`,'XP earned']].map(([n,l])=>`<div><b class="num">${n}</b><span>${l}</span></div>`).join('')}</div>
+  <p class="small" style="margin-top:12px">${ws.length===0?'No workouts logged yet this week. One session today gets the week moving.':protHit<days.length/2?'Training’s on track. Protein is the easiest win left this week.':'Strong week. Keep the same rhythm through Sunday.'}</p>`;
+}
+function celebrate(title,sub){
+  try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
+  const o=document.createElement('div');o.className='cele';o.setAttribute('role','status');
+  o.innerHTML=`<canvas></canvas><div class="celeBox"><span class="tiny" style="letter-spacing:2px;font-weight:800;opacity:.75">UNLOCKED</span><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;
+  document.body.appendChild(o);const done=()=>{o.classList.add('out');setTimeout(()=>o.remove(),400)};o.onclick=done;setTimeout(done,2600);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cv=o.querySelector('canvas'),cx=cv.getContext('2d'),W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;
+  const cols=['#5ea4ff','#1f63e6','#9fd0ff','#ffffff','#38e1ff'],P=[...Array(120)].map(()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*28*devicePixelRatio,vy:(-Math.random()*22-6)*devicePixelRatio,s:(4+Math.random()*6)*devicePixelRatio,r:Math.random()*6,c:cols[Math.random()*cols.length|0]}));
+  let t=0;(function f(){cx.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.8*devicePixelRatio;p.vx*=.985;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});if(++t<110&&o.isConnected)requestAnimationFrame(f)})();
+}
+/* opening screen */
+(function(){const sp=$('#splash');if(!sp)return;let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};
+  sp.onclick=hide;setTimeout(hide,matchMedia('(prefers-reduced-motion: reduce)').matches?500:1900)})();
 
 /* ================= boot ================= */
 S.profile={...DEF};S._avoid=[];$('#bwDate').value=today();
