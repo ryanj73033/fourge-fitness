@@ -359,6 +359,8 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 #goalCard{scroll-margin-top:96px}
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.gchips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
 .eoItems{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.eoItems li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;font-size:14px}
+.amt{display:grid;gap:10px;border:1px solid #23406f;background:linear-gradient(180deg,#0e1a30,#0b1220);border-radius:16px;padding:12px}
+.amt .seg button{min-height:44px;padding:0 12px}.amt .seg button[aria-pressed=true]{background:var(--acc);color:#fff}.amtTot{display:grid;gap:2px}.amtBig{font-size:15px;color:var(--mute)}.amtBig b{font-size:34px;color:#fff;margin-right:4px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -1837,7 +1839,11 @@ function renderSheet(){
     <div class="f2"><label>Name<input id="shName" value="${esc(f.name||'')}" required></label><label>Brand<input id="shBrand" value="${esc(f.brand||'')}"></label></div>
     <div class="f2"><label>Serving<input id="shSd" placeholder="e.g. 1 bar, 2/3 cup" value="${esc(f.sd||'')}"></label>${num('shSg','Serving size (g)',f.sg||'')}</div>
     <div class="f4">${num('shK','kcal / serving',f.k)}${num('shP','Protein g',f.p)}${num('shC','Carbs g',f.c)}${num('shF','Fat g',f.f)}</div>
-    <div class="f2">${num('shN','Servings eaten',1)}${mealSel()}</div>
+    <div class="amt"><b>How much did you eat?</b>
+      <div class="row" style="align-items:end;flex-wrap:nowrap"><label style="flex:1">Amount<input id="shAmt" type="number" step="any" min="0" inputmode="decimal" value="${amtDefault(f)}"></label>
+      <div class="seg" role="group" aria-label="Unit" id="shUnit">${[['g','grams'],['oz','oz'],['serv','servings']].map(([k,l])=>`<button type="button" data-u="${k}" aria-pressed="${amtUnit(f)===k}">${l}</button>`).join('')}</div></div>
+      <div class="amtTot" id="shTot" aria-live="polite"></div></div>
+    ${mealSel()}
     <div class="row"><button type="button" class="go" data-sh="savelog">Save to my foods & log</button><button type="button" data-sh="log">Log once</button></div>`;
   }else{
     const it=o.items||[],s=sum(it);
@@ -1849,9 +1855,28 @@ function renderSheet(){
     <div class="row"><button type="button" class="go" data-sh="logmeal">Log it</button></div>`;
   }
   $('#sheet').innerHTML=h;
+  if(o.mode==='food')updAmt();
 }
+function amtUnit(f){const u=S.amtU||'g';return(u!=='serv'&&!(+f.sg>0))?'serv':u}
+function amtDefault(f){const u=amtUnit(f),sg=+f.sg||0;return u==='serv'?1:u==='g'?r1(sg):r1(sg/28.35)}
+function amtMult(){const sg=+($('#shSg')||{}).value||0,el=$('#shAmt'),v=+(el||{}).value||0,u=S._u||'serv',exact=el&&el.dataset.v===el.value&&+el.dataset.g>0?+el.dataset.g:0;
+  if(exact&&sg)return{m:exact/sg,g:exact,ok:true};
+  if(u==='serv')return{m:v,g:sg*v,ok:true};if(!sg)return{m:0,g:0,ok:false};const g=u==='g'?v:v*28.35;return{m:g/sg,g,ok:true}}
+function updAmt(){const el=$('#shTot');if(!el)return;S._u=($('#shUnit [aria-pressed=true]')||{}).dataset?.u||'serv';
+  const{m,g,ok}=amtMult();if(!ok){el.innerHTML='<span class="small" style="color:var(--f)">Enter the serving size in grams above to log by weight.</span>';return}
+  const K=+$('#shK').value||0,P=+$('#shP').value||0,C=+$('#shC').value||0,F=+$('#shF').value||0;
+  el.innerHTML=`<span class="tiny mute">You’re logging ${g?`${r0(g)} g (${r1(g/28.35)} oz) = `:''}${Math.round(m*100)/100} serving${m===1?'':'s'}</span><div class="amtBig"><b class="num">${r0(K*m)}</b> kcal</div><span class="mc"><b class="P">${r1(P*m)}g protein</b> · <b class="C">${r1(C*m)}g carbs</b> · <b class="F">${r1(F*m)}g fat</b></span>`}
+$('#sheet').addEventListener('input',e=>{if(e.target.closest('#shAmt,#shSg,#shK,#shP,#shC,#shF'))updAmt()});
 const rerender=()=>({today:renderToday,eat:renderEat})[curView]?.();
 $('#sheet').addEventListener('click',async e=>{
+  const ub=e.target.closest('#shUnit [data-u]');
+  if(ub){const prev=S._u||'serv',nu=ub.dataset.u,sg=+$('#shSg').value||0,v=+$('#shAmt').value||0;
+    const grams=prev==='serv'?v*sg:prev==='g'?v:v*28.35;
+    if(nu!=='serv'&&!sg){$('#shSg').focus();}
+    $('#shUnit').querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-pressed',x===ub));S.amtU=nu;
+    const ex=$('#shAmt').dataset.v===$('#shAmt').value&&+$('#shAmt').dataset.g>0?+$('#shAmt').dataset.g:grams;
+    if(sg){const el=$('#shAmt');el.value=nu==='serv'?Math.round(ex/sg*100)/100:nu==='g'?r1(ex):r1(ex/28.35);el.dataset.g=ex;el.dataset.v=el.value}
+    updAmt();return}
   const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
   if(a==='close')return closeSheet();
   if(a==='lookup'){const c=libKey($('#shBc').value),hit=c&&S.lib.find(x=>libKey(x.bc)===c);
@@ -1864,10 +1889,12 @@ $('#sheet').addEventListener('click',async e=>{
     catch(err){$('#shMsg').textContent=aiMsg(err)}finally{b.disabled=false}return}
   const meal=$('#shMeal').value,K=+$('#shK').value||0,P=+$('#shP').value||0,C=+$('#shC').value||0,Fa=+$('#shF').value||0,name=$('#shName').value.trim()||'Food',d=SH.date||S.date;
   if(a==='logmeal'){await logEntry(d,{meal,name,g:0,k:K,p:P,c:C,f:Fa});closeSheet();toast(`Logged ${name}`);rerender();return}
-  if(a==='savelog'||a==='log'){const n=+$('#shN').value||1,sg=+$('#shSg').value||0;
+  if(a==='savelog'||a==='log'){const am=amtMult();if(!am.ok){$('#shMsg').textContent='Enter the serving size in grams, or switch to servings.';$('#shSg').focus();return}
+    if(!(am.m>0)){$('#shMsg').textContent='Enter how much you ate.';$('#shAmt').focus();return}
+    const n=am.m,sg=+$('#shSg').value||0,amtLbl=S._u==='serv'?(n!==1?` ×${r1(n)}`:''):` (${S._u==='g'?r0(am.g)+' g':r1(am.g/28.35)+' oz'})`;
     if(a==='savelog'){const item={id:SH.food?.id||uid(),name,brand:$('#shBrand').value.trim(),bc:($('#shBc')?.value||'').replace(/\D/g,''),sd:$('#shSd').value.trim(),sg,k:K,p:P,c:C,f:Fa};
       S.lib=[item,...S.lib.filter(x=>x.id!==item.id&&!(item.bc&&libKey(x.bc)===libKey(item.bc))&&x.name.toLowerCase()!==name.toLowerCase())].slice(0,300);store.putLib(S.lib);refreshFoodList()}
-    await logEntry(d,{meal,name:n!==1?`${name} ×${n}`:name,g:sg*n,k:K*n,p:P*n,c:C*n,f:Fa*n});closeSheet();toast(`Logged ${name}`);rerender()}
+    await logEntry(d,{meal,name:name+amtLbl,g:r0(am.g)||0,k:r0(K*n),p:r1(P*n),c:r1(C*n),f:r1(Fa*n)});closeSheet();toast(`Logged ${name}`);rerender()}
 });
 $('#scanLabel').onclick=async()=>{if(needVision())return;const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
   try{const r=await readLabel(file);openSheet(r?{mode:'food',food:r,title:'Check & save',note:'Read from the label. Check the numbers before saving.'}:{mode:'food',food:{},title:'No label found',note:'Couldn’t find a nutrition label. Try again straight-on, or type the values.'})}catch(e){toast(aiMsg(e))}};
@@ -2294,11 +2321,11 @@ function liveScan(){
 }
 async function handleCode(code){
   const hit=S.lib.find(x=>x.bc&&libKey(x.bc)===libKey(code));
-  if(hit)return openSheet({mode:'food',food:hit,title:hit.name,note:'Found in your foods. Set servings and tap Save & log.'});
+  if(hit)return openSheet({mode:'food',food:hit,title:hit.name,note:'Found in your foods. Enter how much you ate and tap Save & log.'});
   toast('Looking up product…');
   const off=await offLookup(code);
   if(off){S.lib=[{id:uid(),...off},...S.lib.filter(x=>libKey(x.bc)!==libKey(code))].slice(0,300);store.putLib(S.lib);refreshFoodList();
-    return openSheet({mode:'food',food:S.lib[0],title:off.name,note:`Found${off.brand?` (${off.brand})`:''}. Macros are per ${off.sd}; check them against the label, set servings and tap Save & log.`})}
+    return openSheet({mode:'food',food:S.lib[0],title:off.name,note:`Found${off.brand?` (${off.brand})`:''}. Macros are per ${off.sd}; check them against the label, enter how much you ate and tap Save & log.`})}
   openSheet({mode:'food',food:{bc:code},title:'Product not found',note:`Barcode ${code} isn’t in the food database yet. ${S.vision?'Snap the Nutrition Facts label and ANVIL fills it in, or type':'Type'} the label values once; it’s saved so the next scan is instant.`});
 }
 $('#scanBc').onclick=async()=>{
