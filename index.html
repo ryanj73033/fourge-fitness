@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FORGE">
+<meta name="apple-mobile-web-app-title" content="ANVIL">
 <meta name="theme-color" content="#05070b">
-<title>FORGE</title>
+<title>ANVIL</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="description" content="FORGE: macro tracking, meal plans, training programs and an AI coach for people who lift.">
+<meta name="description" content="ANVIL: macro tracking, meal plans, training programs and an AI coach for people who lift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a strength coach's logbook — direct, numeric, confident, never cute.
-   IDEA: the forge: raw inputs (food, reps) hammered into a plan. A blue flame on black steel; progress shown as XP and ranks.
+   IDEA: the anvil: raw inputs (food, reps) hammered into a plan. A blue flame on black steel; progress shown as XP and ranks.
    PICTURE: Today opens on a big calorie ring + macro bars; Plan is a timed day timeline.
    COLOUR and TYPE: black steel with one electric-blue accent (blue flame); Archivo wide for the brand, condensed for numbers.
    LAYOUT: sticky top bar on desktop, app-style bottom tab bar on phones; one working column of cards. */
@@ -299,15 +299,22 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
 #splash{position:fixed;inset:0;z-index:200;background:radial-gradient(60% 50% at 50% 45%,#0f2e66 0%,#071022 45%,#03050a 100%);display:grid;place-items:center;transition:opacity .55s ease,visibility .55s}
 #splash.out{opacity:0;visibility:hidden}
 .spl{display:grid;justify-items:center;gap:14px;color:#eef3ff}
-.spLogo{width:92px;height:92px;filter:drop-shadow(0 0 28px #2f7bffaa)}
+.spLogo{width:130px;height:130px;filter:drop-shadow(0 0 28px #2f7bffaa)}
 .spWord{font-size:56px;font-weight:900;font-stretch:125%;letter-spacing:10px;padding-left:10px}
+.spLine{font-size:clamp(22px,6vw,30px);font-weight:850;font-stretch:110%;color:#fff;text-align:center;padding:0 24px;text-shadow:0 0 24px #2f7bff}
 .spTag{font-size:14px;letter-spacing:4px;text-transform:uppercase;color:#9fc6ff;font-weight:700}
 .spBar{display:block;width:160px;height:3px;border-radius:3px;background:#ffffff18;overflow:hidden;margin-top:10px}.spBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1f63e6,#9fd0ff);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){
  .spLogo{animation:spIn .8s cubic-bezier(.2,.9,.2,1.2) both}
  
  .spWord{animation:spTrack 1s cubic-bezier(.2,.8,.2,1) .15s both}
- .spTag{animation:spFade .6s ease .6s both}
+ .spLine{animation:slam .45s cubic-bezier(.5,0,.75,0) .75s both}
+ .spl{animation:shake .35s linear 1.2s both}
+ .spLogo{animation:spIn .8s cubic-bezier(.2,.9,.2,1.2) both,flash .5s ease 1.2s}
+ .spTag{animation:spFade .6s ease 1.35s both}
+ @keyframes slam{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:scale(1)}}
+ @keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+ @keyframes flash{40%{filter:drop-shadow(0 0 50px #9fd0ff) brightness(1.6)}}
  .spBar i{animation:spLoad 1.5s cubic-bezier(.6,0,.2,1) .2s both}
  @keyframes spIn{from{opacity:0;transform:scale(.4) rotate(-12deg)}to{opacity:1;transform:none}}
  @keyframes flick{from{transform:scale(1)}to{transform:scale(1.18,1.3)}}
@@ -351,12 +358,26 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="spl">
-  <svg width="92" height="92" viewBox="0 0 32 32" aria-hidden="true" class="spLogo"><defs><linearGradient id="hx2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx2)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg>
-  <b class="spWord">FORGE</b><span class="spTag">Train. Fuel. Level up.</span><i class="spBar"><i></i></i></div></div>
+  <svg width="130" height="130" viewBox="40 60 432 380" aria-hidden="true" class="spLogo"><defs><radialGradient id="av1g" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#123a85"/><stop offset=".5" stop-color="#071530"/><stop offset="1" stop-color="#02040a"/></radialGradient>
+<linearGradient id="av1m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".18" stop-color="#6fb0ff"/><stop offset=".6" stop-color="#2563eb"/><stop offset="1" stop-color="#1238a8"/></linearGradient>
+<linearGradient id="av1t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity=".0"/></linearGradient>
+<filter id="av1gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="av1sg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#av1gl)"><path d="M58 206c58 2 96-8 126-26h262v62c-44 2-72 20-82 50l-6 18 34 30 18 46H142l18-46 34-30-6-18c-8-26-36-44-80-50-26-6-42-18-50-36z" fill="url(#av1m)"/></g>
+<rect x="190" y="182" width="252" height="7" rx="3.5" fill="url(#av1t)"/>
+<path d="M150 388h236" stroke="#9fd0ff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<g filter="url(#av1sg)" stroke-linecap="round"><path d="M318 160 300 96" stroke="#eaf4ff" stroke-width="9"/><path d="M340 156l40-56" stroke="#9fd0ff" stroke-width="8"/><path d="M296 166 246 122" stroke="#9fd0ff" stroke-width="7"/><path d="M356 168l64-22" stroke="#eaf4ff" stroke-width="6"/><path d="M322 108v-2M392 112h2M262 104h2" stroke="#fff" stroke-width="12"/></g></svg>
+  <b class="spWord">ANVIL</b><span class="spLine" id="spLine">Strike while it’s hot.</span><span class="spTag">Train. Fuel. Level up.</span><i class="spBar"><i></i></i></div></div>
 <header><div class="bar">
-  <a class="brand" href="#today" aria-label="FORGE home">
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="hx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx1)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg>
-    <span><b>FORGE</b><small>train · fuel · level up</small></span>
+  <a class="brand" href="#today" aria-label="ANVIL home">
+    <svg width="37" height="37" viewBox="40 60 432 380" aria-hidden="true"><defs><radialGradient id="av2g" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#123a85"/><stop offset=".5" stop-color="#071530"/><stop offset="1" stop-color="#02040a"/></radialGradient>
+<linearGradient id="av2m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".18" stop-color="#6fb0ff"/><stop offset=".6" stop-color="#2563eb"/><stop offset="1" stop-color="#1238a8"/></linearGradient>
+<linearGradient id="av2t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity=".0"/></linearGradient>
+<filter id="av2gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="av2sg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#av2gl)"><path d="M58 206c58 2 96-8 126-26h262v62c-44 2-72 20-82 50l-6 18 34 30 18 46H142l18-46 34-30-6-18c-8-26-36-44-80-50-26-6-42-18-50-36z" fill="url(#av2m)"/></g>
+<rect x="190" y="182" width="252" height="7" rx="3.5" fill="url(#av2t)"/>
+<path d="M150 388h236" stroke="#9fd0ff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<g filter="url(#av2sg)" stroke-linecap="round"><path d="M318 160 300 96" stroke="#eaf4ff" stroke-width="9"/><path d="M340 156l40-56" stroke="#9fd0ff" stroke-width="8"/><path d="M296 166 246 122" stroke="#9fd0ff" stroke-width="7"/><path d="M356 168l64-22" stroke="#eaf4ff" stroke-width="6"/><path d="M322 108v-2M392 112h2M262 104h2" stroke="#fff" stroke-width="12"/></g></svg>
+    <span><b>ANVIL</b><small>train · fuel · level up</small></span>
   </a>
   <span id="status">Loading…</span>
   <nav aria-label="Main">
@@ -387,7 +408,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
   <div class="card" id="winsCard"></div>
   <div class="card" id="recapCard"></div>
   <div class="setup" id="setup" hidden>
-    <div class="row"><h3 style="color:inherit">Set up FORGE</h3><span class="tiny sp" style="opacity:.7">Takes about 3 minutes</span></div>
+    <div class="row"><h3 style="color:inherit">Set up ANVIL</h3><span class="tiny sp" style="opacity:.7">Takes about 3 minutes</span></div>
     <ol>
       <li id="su1"><span class="n">1</span><span>Set your body stats, goal & training days</span><button type="button" data-go="profile">Start</button></li>
       <li id="su2"><span class="n">2</span><span>Pick the foods you like (and never want)</span><button type="button" data-go="foods">Pick</button></li>
@@ -531,7 +552,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
   <div class="grid2">
     <div class="card" style="display:grid;gap:12px;align-content:start" id="eoCard">
       <h3>What did you eat?</h3>
-      <p class="small mute">Say it like you’d tell a friend. FORGE finds the macros and logs it.</p>
+      <p class="small mute">Say it like you’d tell a friend. ANVIL finds the macros and logs it.</p>
       <textarea id="eoSay" rows="2" placeholder="e.g. 12-count grilled nuggets from Chick-fil-A with buffalo sauce"></textarea>
       <div class="row"><label style="flex:1;min-width:140px">Meal<select id="eoMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label>
         <button type="button" class="go" id="eoFind" style="align-self:end">Find macros & log</button></div>
@@ -1310,17 +1331,17 @@ const STARTERS=['What should I eat for the rest of today?','How much protein do 
 function renderCoach(){
   const box=$('#chat');
   box.innerHTML=S.chat.length?S.chat.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${m.role==='user'?esc(m.content).replace(/\n/g,'<br>'):md(m.content)}</div>`).join('')
-    :`<div class="msg ai">I'm your FORGE coach. I can see your goal (${esc(PHASE[String(S.profile.goal)]||'custom')}), today's targets and what you've logged. Ask me about training, nutrition, recovery or a plateau.</div>`;
+    :`<div class="msg ai">I'm your ANVIL coach. I can see your goal (${esc(PHASE[String(S.profile.goal)]||'custom')}), today's targets and what you've logged. Ask me about training, nutrition, recovery or a plateau.</div>`;
   $('#starters').innerHTML=S.chat.length?'':STARTERS.map(s=>`<button type="button" class="chip" data-st="${esc(s)}">${esc(s)}</button>`).join('');
   $('#chatSend').disabled=!S.sample;$('#chatIn').disabled=!S.sample;
-  if(!S.sample)$('#coachNote').textContent=window.claude?'Coach needs Claude access in this view. Open FORGE inside the Claude app or claude.ai to chat.':'Coach isn’t switched on in this version yet. Everything else works and saves on this device.';
+  if(!S.sample)$('#coachNote').textContent=window.claude?'Coach needs Claude access in this view. Open ANVIL inside the Claude app or claude.ai to chat.':'Coach isn’t switched on in this version yet. Everything else works and saves on this device.';
   box.scrollTop=box.scrollHeight;
 }
 async function coachContext(){
   const p=S.profile,t=targetsFor(today()),day=await getDay(today()),s=sum(day.foods),b=base();
   const ws=S.workouts.slice(0,6).map(w=>`${w.date} ${w.name}: `+w.ex.map(e=>`${e.name} ${e.sets.map(x=>`${x.w}x${x.r}`).join(',')}`).join('; ')).join('\n');
   const bw=[...(p.bw||[])].sort((a,b)=>a.d.localeCompare(b.d)).slice(-8).map(x=>`${x.d}: ${r1(p.units==='imp'?x.kg*LB:x.kg)}`).join(', ');
-  return`You are FORGE Coach, an evidence-based strength and nutrition coach inside the FORGE app. Be direct, practical and specific to this person's numbers. Keep answers under ~200 words unless they ask for a full program. Use short paragraphs or "- " bullets and **bold** sparingly. You are not a doctor: for pain, injury, medical conditions, medications or signs of disordered eating, recommend a qualified professional. Don't invent the user's data.
+  return`You are ANVIL Coach, an evidence-based strength and nutrition coach inside the ANVIL app. Be direct, practical and specific to this person's numbers. Keep answers under ~200 words unless they ask for a full program. Use short paragraphs or "- " bullets and **bold** sparingly. You are not a doctor: for pain, injury, medical conditions, medications or signs of disordered eating, recommend a qualified professional. Don't invent the user's data.
 USER PROFILE: ${p.sex==='m'?'male':'female'}, ${p.age} y, ${r1(p.units==='imp'?p.wKg*LB:p.wKg)} ${p.units==='imp'?'lb':'kg'}, height ${r0(p.hCm)} cm. Goal: ${PHASE[String(p.goal)]||'custom'}. Training days: ${(p.trainDays||[]).map(i=>DAYN[i]).join(', ')} at ${p.trainTime}. Diet: ${p.diet}. Notes: ${p.notes||'none'}. Units: ${p.units==='imp'?'imperial':'metric'}.
 TARGETS (avg): ${b.k} kcal, ${b.p} P, ${b.c} C, ${b.f} F. TODAY (${t.train?'training':'rest'} day): ${t.k} kcal, ${t.p} P, ${t.c} C, ${t.f} F. Logged so far today: ${r0(s.k)} kcal, ${r0(s.p)} P, ${r0(s.c)} C, ${r0(s.f)} F.
 RECENT BODYWEIGHT: ${bw||'none logged'}. TREND: ${(()=>{const sr=trendSeries();return sr.length?r1(p.units==='imp'?sr[sr.length-1].t*LB:sr[sr.length-1].t):'n/a'})()}.
@@ -1530,7 +1551,7 @@ function renderWeight(){
   if(ex.ready){const sug=r0(ex.tdee+(+p.goal)),diff=sug-base().k;
     $('#checkin').innerHTML=Math.abs(diff)<75?'<p class="small mute"><b>Weekly check-in:</b> your targets match your measured expenditure. No change needed.</p>'
     :`<div class="row" style="background:var(--soft);border-radius:14px;padding:12px 14px"><span class="small" style="flex:1 1 220px"><b>Weekly check-in:</b> from your logs and weight trend you burn about ${ex.tdee.toLocaleString()} kcal a day. To ${({'-500':'cut','-250':'cut slowly','0':'maintain','250':'lean bulk','500':'bulk'})[String(p.goal)]||'hit your goal'}, eat <b>${sug.toLocaleString()} kcal</b> (${diff>0?'+':''}${diff} vs now).</span><button type="button" class="go" id="applyCk" data-k="${sug}">Update targets</button></div>`}
-  else $('#checkin').innerHTML='<p class="note">Log your food and weigh in most mornings for about 2 weeks. FORGE then measures what you actually burn from your own data and suggests target changes weekly, so you are not relying on an activity-level guess.</p>';
+  else $('#checkin').innerHTML='<p class="note">Log your food and weigh in most mornings for about 2 weeks. ANVIL then measures what you actually burn from your own data and suggests target changes weekly, so you are not relying on an activity-level guess.</p>';
 }
 function drawTrend(svg,pts){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
@@ -1583,7 +1604,7 @@ function prepTonight(pl){const b=pl.meals[0],ck=b.items.filter(i=>i.id&&COOK[i.i
 async function recoveryTips(){
   const d=today(),tm=addDays(d,1),day=await getDay(d),t=targetsFor(d),tt=targetsFor(tm),s=sum(day.foods),rec=day.rec||{},hr=new Date().getHours(),imp=S.profile.units==='imp',tips=[];
   const add=(ic,title,body,tag)=>tips.push({ic,title,body,tag});
-  if(!day.foods.length)add('!','Log today’s food first','Tips get specific once FORGE knows what you ate. Snap a meal, scan a barcode or log a planned meal.','Setup');
+  if(!day.foods.length)add('!','Log today’s food first','Tips get specific once ANVIL knows what you ate. Snap a meal, scan a barcode or log a planned meal.','Setup');
   else{
     const pl=t.p-s.p;
     if(pl>20)add('P',`Close your protein gap: ${r0(pl)} g left`,'Protein drives muscle repair. Easy wins: 250 g Greek yogurt ≈ 26 g, one scoop of whey ≈ 24 g, 170 g chicken breast ≈ 53 g. Cottage cheese before bed is a slow-digesting option.','Tonight');
@@ -1684,7 +1705,7 @@ $('#sheet').addEventListener('click',async e=>{
 });
 $('#scanLabel').onclick=async()=>{if(needVision())return;const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
   try{const r=await readLabel(file);openSheet(r?{mode:'food',food:r,title:'Check & save',note:'Read from the label. Check the numbers before saving.'}:{mode:'food',food:{},title:'No label found',note:'Couldn’t find a nutrition label. Try again straight-on, or type the values.'})}catch(e){toast(aiMsg(e))}};
-function needVision(msgEl){if(S.vision)return false;const m=window.claude?'Photo logging uses Claude. Open FORGE inside the Claude app or at claude.ai (signed in) to snap meals.':'Photo logging isn’t switched on in this version yet. Log the meal with Search or Scan barcode for now.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
+function needVision(msgEl){if(S.vision)return false;const m=window.claude?'Photo logging uses Claude. Open ANVIL inside the Claude app or at claude.ai (signed in) to snap meals.':'Photo logging isn’t switched on in this version yet. Log the meal with Search or Scan barcode for now.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
 async function snapFlow(opts,msgEl){if(needVision(msgEl))return;const file=await pickImage();if(!file)return;if(msgEl)msgEl.textContent='Claude is estimating your meal…';else toast('Claude is estimating your meal…');
   try{const r=await estimateMeal({file,...opts});if(msgEl)msgEl.textContent='';openSheet({mode:'meal',title:r.name,name:(opts.place?opts.place+': ':'')+r.name,items:r.items,note:r.note,date:opts.date})}
   catch(e){const m=e&&e.message==='nofood'?'No food found in that photo. Try again with the whole plate in frame.':aiMsg(e);if(msgEl)msgEl.textContent=m;else toast(m)}}
@@ -1695,9 +1716,9 @@ $('#eoEst').onclick=async()=>{const place=$('#eoPlace').value.trim(),desc=$('#eo
   $('#eoMsg').textContent='Claude is estimating your order…';
   try{const r=await estimateMeal({place,desc});$('#eoMsg').textContent='';openSheet({mode:'meal',title:r.name,name:(place?place+': ':'')+r.name,items:r.items,note:r.note,date:today()})}catch(e){$('#eoMsg').textContent=aiMsg(e)}};
 
-/* ================= standalone mode: FORGE's own accounts, database and AI server =================
-   Used when FORGE runs on its own website (not inside Claude). Needs web/config.js with the
-   Supabase project URL and public anon key; without it FORGE runs in this-device-only mode. */
+/* ================= standalone mode: ANVIL's own accounts, database and AI server =================
+   Used when ANVIL runs on its own website (not inside Claude). Needs web/config.js with the
+   Supabase project URL and public anon key; without it ANVIL runs in this-device-only mode. */
 const SB={client:null,user:null};
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
 const supaStore={
@@ -1720,7 +1741,7 @@ const supaStore={
   async getChat(){const v=await this._get('coach/chat');return v?(v.msgs||[]):[]},
   putChat(m){this._set('coach/chat',{msgs:m.slice(-40)})}
 };
-// Same interface as Claude's sample capability, backed by FORGE's own server function.
+// Same interface as Claude's sample capability, backed by ANVIL's own server function.
 function makeAI(){
   async function call(body){
     const{data,error}=await SB.client.functions.invoke('forge',{body});
@@ -1742,13 +1763,20 @@ function authScreen(){
   return new Promise(resolve=>{
     const w=document.createElement('div');w.id='authWrap';
     w.innerHTML=`<div class="authCard">
-      <div class="brand" style="color:var(--barInk)"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="hx3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx3)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg><span><b>FORGE</b><small>train · fuel · recover</small></span></div>
+      <div class="brand" style="color:var(--barInk)"><svg width="42" height="42" viewBox="40 60 432 380" aria-hidden="true"><defs><radialGradient id="av3g" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#123a85"/><stop offset=".5" stop-color="#071530"/><stop offset="1" stop-color="#02040a"/></radialGradient>
+<linearGradient id="av3m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6ff"/><stop offset=".18" stop-color="#6fb0ff"/><stop offset=".6" stop-color="#2563eb"/><stop offset="1" stop-color="#1238a8"/></linearGradient>
+<linearGradient id="av3t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity=".0"/></linearGradient>
+<filter id="av3gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="av3sg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#av3gl)"><path d="M58 206c58 2 96-8 126-26h262v62c-44 2-72 20-82 50l-6 18 34 30 18 46H142l18-46 34-30-6-18c-8-26-36-44-80-50-26-6-42-18-50-36z" fill="url(#av3m)"/></g>
+<rect x="190" y="182" width="252" height="7" rx="3.5" fill="url(#av3t)"/>
+<path d="M150 388h236" stroke="#9fd0ff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<g filter="url(#av3sg)" stroke-linecap="round"><path d="M318 160 300 96" stroke="#eaf4ff" stroke-width="9"/><path d="M340 156l40-56" stroke="#9fd0ff" stroke-width="8"/><path d="M296 166 246 122" stroke="#9fd0ff" stroke-width="7"/><path d="M356 168l64-22" stroke="#eaf4ff" stroke-width="6"/><path d="M322 108v-2M392 112h2M262 104h2" stroke="#fff" stroke-width="12"/></g></svg><span><b>ANVIL</b><small>train · fuel · recover</small></span></div>
       <h1 style="font-size:clamp(32px,7vw,44px);font-weight:300;font-stretch:112%;color:var(--barInk)">Train hard. <b style="font-weight:850">Eat on purpose.</b></h1>
       <p style="opacity:.75">Macros, meal plans, recovery and a coach in one place. Sign in with your email; no password needed.</p>
       <form id="auEmailF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="go" type="submit">Email me a sign-in code</button></form>
       <form id="auCodeF" hidden style="display:grid;gap:10px"><label style="color:#c9c9c6">6-digit code from your email<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="123456"></label><button class="go" type="submit">Sign in</button><button type="button" class="ghost" id="auBack" style="color:var(--barInk)">Use a different email</button></form>
       <p id="auMsg" class="small" aria-live="polite" style="opacity:.85;min-height:1.5em"></p>
-      <p class="tiny" style="opacity:.6">By continuing you agree to the <a href="terms.html" style="color:inherit">Terms</a> and <a href="privacy.html" style="color:inherit">Privacy Policy</a>. FORGE gives general fitness information, not medical advice.</p></div>`;
+      <p class="tiny" style="opacity:.6">By continuing you agree to the <a href="terms.html" style="color:inherit">Terms</a> and <a href="privacy.html" style="color:inherit">Privacy Policy</a>. ANVIL gives general fitness information, not medical advice.</p></div>`;
     document.body.appendChild(w);
     let email='';const msg=t=>{w.querySelector('#auMsg').textContent=t};
     w.querySelector('#auEmailF').onsubmit=async e=>{e.preventDefault();email=w.querySelector('#auEmail').value.trim();msg('Sending…');
@@ -1841,7 +1869,7 @@ function quoteOfDay(){const p=quotePool();return p[(dayNum()*7+3)%p.length]}
 S.mq=null;S.tipCat='All';S.tipOff=0;
 function renderMotivation(){
   $('#verseToggle').checked=versesOn();
-  const q=S.mq||quoteOfDay();$('#mqText').textContent=`“${q.t}”`;$('#mqRef').textContent=q.r||'FORGE';
+  const q=S.mq||quoteOfDay();$('#mqText').textContent=`“${q.t}”`;$('#mqRef').textContent=q.r||'ANVIL';
   const cats=['All','Nutrition','Training','Recovery','Mindset'];
   $('#tipCats').innerHTML=cats.map(c=>`<button type="button" data-tc="${c}" aria-pressed="${S.tipCat===c}">${c}</button>`).join('');
   const list=TIPS.filter(t=>S.tipCat==='All'||t[0]===S.tipCat),n=Math.min(4,list.length),start=(dayNum()+S.tipOff*n)%list.length;
@@ -1996,7 +2024,7 @@ const RIR={beg:'Stop each set with 2–3 good reps left in the tank.',int:'Stop 
 function setupForm(){
   const p=S.profile,o=(p.program&&p.program.settings)||{focus:+p.goal<0?'fatloss':'muscle',exp:'int',days:Math.min(6,Math.max(2,(p.trainDays||[]).length||3)),len:60,equip:'gym'};
   const sel=(id,obj,v)=>`<select id="${id}">${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
-  return`<div class="row"><div><h3>Build your program</h3><p class="small mute" style="margin-top:4px">FORGE designs it from your goal and schedule using research-backed training ranges.</p></div></div>
+  return`<div class="row"><div><h3>Build your program</h3><p class="small mute" style="margin-top:4px">ANVIL designs it from your goal and schedule using research-backed training ranges.</p></div></div>
   <div class="f3" style="margin-top:14px">
     <label>Main goal${sel('tgFocus',FOCUS,o.focus)}</label>
     <label>Experience${sel('tgExp',EXP,o.exp)}</label>
@@ -2024,7 +2052,7 @@ function renderProgram(){
         <li><b>Frequency:</b> each muscle is trained about twice a week, which tends to beat once-a-week splits for growth.</li>
         <li><b>Volume:</b> sets per muscle are matched to your experience, so you recover between sessions.</li>
         <li><b>Rep ranges:</b> ${esc((P.settings||{}).focus==='strength'?'heavy 3–5 rep main lifts build strength; 6–12 rep accessories build the muscle behind it.':'6–10 reps on compounds and 10–15 on isolation lifts give the best muscle-building stimulus per set.')}</li>
-        <li><b>Progressive overload:</b> hit the top of the range on every set and FORGE adds weight next time.</li>
+        <li><b>Progressive overload:</b> hit the top of the range on every set and ANVIL adds weight next time.</li>
         <li><b>Recovery:</b> longer rests on big lifts keep your reps up, and every 5th week is a lighter deload.</li>
         ${(P.settings||{}).focus==='fatloss'?'<li><b>Fat loss:</b> heavy, hard training tells your body to keep muscle while your calories are lower; finish with a 10–15 minute walk or easy bike if you have time.</li>':''}
       </ul></details>`:''}`;
@@ -2105,7 +2133,7 @@ async function handleCode(code){
   const off=await offLookup(code);
   if(off){S.lib=[{id:uid(),...off},...S.lib.filter(x=>libKey(x.bc)!==libKey(code))].slice(0,300);store.putLib(S.lib);refreshFoodList();
     return openSheet({mode:'food',food:S.lib[0],title:off.name,note:`Found${off.brand?` (${off.brand})`:''}. Macros are per ${off.sd}; check them against the label, set servings and tap Save & log.`})}
-  openSheet({mode:'food',food:{bc:code},title:'Product not found',note:`Barcode ${code} isn’t in the food database yet. ${S.vision?'Snap the Nutrition Facts label and FORGE fills it in, or type':'Type'} the label values once; it’s saved so the next scan is instant.`});
+  openSheet({mode:'food',food:{bc:code},title:'Product not found',note:`Barcode ${code} isn’t in the food database yet. ${S.vision?'Snap the Nutrition Facts label and ANVIL fills it in, or type':'Type'} the label values once; it’s saved so the next scan is instant.`});
 }
 $('#scanBc').onclick=async()=>{
   let code=await liveScan();
@@ -2130,7 +2158,7 @@ function matchOrder(text){
 }
 S.eoLast=null;
 async function sayAte(){
-  const text=$('#eoSay').value.trim(),msg=$('#eoMsg');if(!text){msg.textContent='Tell FORGE what you ate, like “12-count grilled nuggets from Chick-fil-A”.';return}
+  const text=$('#eoSay').value.trim(),msg=$('#eoMsg');if(!text){msg.textContent='Tell ANVIL what you ate, like “12-count grilled nuggets from Chick-fil-A”.';return}
   const btn=$('#eoFind');btn.disabled=true;
   try{
     let entry=null,src='';
@@ -2234,14 +2262,15 @@ function celebrate(title,sub){
 }
 /* opening screen */
 (function(){const sp=$('#splash');if(!sp)return;let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};
-  sp.onclick=hide;setTimeout(hide,matchMedia('(prefers-reduced-motion: reduce)').matches?500:1900)})();
+  const L=['Strike while it’s hot.','Pressure makes steel.','Every rep is a hammer strike.','Built, not born.','Heat. Pressure. Results.','Get hammered into shape.','Iron sharpens iron.','Forged one day at a time.'];$('#spLine').textContent=L[Math.random()*L.length|0];
+  sp.onclick=hide;setTimeout(hide,matchMedia('(prefers-reduced-motion: reduce)').matches?700:2500)})();
 
 /* ================= boot ================= */
 S.profile={...DEF};S._avoid=[];$('#bwDate').value=today();
 route();
 (async()=>{
   await store.init();
-  try{await standalone()}catch(e){console.error(e);status('Couldn’t reach your FORGE account')}
+  try{await standalone()}catch(e){console.error(e);status('Couldn’t reach your ANVIL account')}
   const timer=setTimeout(()=>status('Still connecting… data may not be showing yet'),10000);
   try{
     const prof=await store.getProfile();if(prof)S.profile={...DEF,...prof,prefs:{...(prof.prefs||{})}};

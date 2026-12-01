@@ -1,6 +1,6 @@
 {
-  "name": "FORGE — train, fuel, recover",
-  "short_name": "FORGE",
+  "name": "ANVIL — train, fuel, level up",
+  "short_name": "ANVIL",
   "description": "Macro tracking, meal plans, recovery and an AI coach for people who lift.",
   "start_url": "./index.html#today",
   "scope": "./",
