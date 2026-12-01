@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-title" content="FORGE">
 <meta name="theme-color" content="#121316">
 <title>FORGE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="description" content="FORGE: macro tracking, meal plans, recovery and an AI coach for people who lift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -235,6 +239,14 @@ details.sess td:last-child{text-align:right}
 .bars7 i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:var(--acc);min-height:3px}
 .bars7 b{color:var(--ink);font-size:12px}
 .wbar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.wbar i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .4s}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 20px 0 16px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-size:16px;font-weight:800;box-shadow:0 10px 30px #0005}
+.fab svg{width:24px;height:24px}
+@media(max-width:860px){.fab{bottom:calc(84px + env(safe-area-inset-bottom))}}
+body.nofab .fab{display:none}
+#authWrap{position:fixed;inset:0;z-index:100;background:var(--bar);color:var(--barInk);display:grid;place-items:center;padding:24px;overflow:auto}
+#authWrap::after{content:"";position:fixed;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent),transparent 68%);opacity:.4;pointer-events:none}
+.authCard{width:min(440px,100%);display:grid;gap:16px;position:relative;z-index:1}
+#authWrap input{background:#ffffff10;color:var(--barInk);border-color:#ffffff30}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -321,9 +333,9 @@ details.sess td:last-child{text-align:right}
     <div class="card">
       <h3>Food log</h3>
       <div class="scanrow" style="margin-top:12px">
-        <button type="button" id="snapMeal" class="needV go" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap a meal</button>
+        <button type="button" id="snapMeal" class="needV go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap a meal</button>
         <button type="button" id="scanBc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan barcode</button>
-        <button type="button" id="scanLabel" class="needV" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Scan label</button>
+        <button type="button" id="scanLabel" class="needV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Scan label</button>
       </div>
       <form id="foodForm" style="display:grid;gap:10px;margin-top:12px">
         <div class="f2">
@@ -407,7 +419,7 @@ details.sess td:last-child{text-align:right}
         <h3>Eating somewhere else?</h3>
         <div class="f2"><label>Restaurant<input id="eoPlace" placeholder="e.g. Sweetgreen, local Thai spot"></label>
         <label>What you ordered<input id="eoDesc" placeholder="e.g. harvest bowl, extra chicken"></label></div>
-        <div class="row"><button type="button" class="needV go" id="eoSnap" hidden>Snap my plate</button><button type="button" id="eoEst">Estimate from description</button></div>
+        <div class="row"><button type="button" class="needV go" id="eoSnap">Snap my plate</button><button type="button" id="eoEst">Estimate from description</button></div>
         <p class="note" id="eoMsg" aria-live="polite">Claude uses the chain's published nutrition when it knows it, otherwise estimates portions. You review before logging.</p>
       </div>
       <div class="row" id="chainChips"></div>
@@ -586,9 +598,16 @@ details.sess td:last-child{text-align:right}
     <div id="picker" style="display:grid;gap:16px;margin-top:16px"></div>
     <div class="row" style="margin-top:16px"><button class="go" type="button" id="prefDone">Save & rebuild my week</button><span class="small mute" id="prefMsg" aria-live="polite"></span></div>
   </div>
+  <div class="card" id="acctCard" hidden>
+    <h3>Account</h3>
+    <p class="small mute" style="margin-top:6px">Signed in as <b id="acctEmail" style="color:var(--ink)"></b>. Your data syncs across every device you sign in on.</p>
+    <div class="row" style="margin-top:12px"><button type="button" id="signOut">Sign out</button><button type="button" class="ghost" id="delAcct" style="color:var(--acc)">Delete my account</button></div>
+    <p class="tiny mute" style="margin-top:8px"><a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms</a></p>
+  </div>
   <p class="small mute">Targets use the Mifflin-St Jeor equation and common sports-nutrition ranges (protein 1.8–2.2 g/kg, fat ≥ 25% of calories). They're a starting point, not medical advice: adjust by how your weight actually trends over 2–3 weeks.</p>
 </section>
 </main>
+<button type="button" class="fab" id="fab" aria-label="Snap a meal: take a photo of your food to log calories and macros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Snap meal</span></button>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="sheetWrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div></div>
 
@@ -764,7 +783,7 @@ const DEF={units:'imp',sex:'m',age:30,wKg:80,hCm:178,act:1.55,goal:0,meals:4,die
 const LS={get(k){try{return JSON.parse(localStorage.getItem('lf:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('lf:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('lf:'+k)}catch(e){}}};
 const queues={};let pending=0;
 const status=t=>{$('#status').textContent=t};
-const idle=()=>status(S.mode==='cloud'?'Synced to your account':'Saved in this browser only');
+const idle=()=>status(S.mode==='cloud'||S.mode==='supa'?'Synced to your account':'Saved in this browser only');
 function queue(key,fn){pending++;status('Saving…');
   queues[key]=(queues[key]||Promise.resolve()).then(fn).then(()=>{if(--pending===0)idle()},
   e=>{pending--;status(e&&e.code==='quota_exceeded'?'Storage full — delete old sessions':'Couldn’t save — check your connection');console.error(e)})}
@@ -928,6 +947,7 @@ function route(){
   if(!views.includes(v))v='today';curView=v;
   views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
   $$('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.body.classList.toggle('nofab',v==='coach'||v==='profile');
   ({today:renderToday,plan:renderPlan,eat:renderEat,train:renderTrain,recover:renderRecover,coach:renderCoach,profile:renderProfile})[v]();
   if(v!=='profile')scrollTo({top:0});
 }
@@ -1601,22 +1621,114 @@ $('#scanBc').onclick=async()=>{const file=await pickImage();if(!file)return;toas
   if(hit)openSheet({mode:'food',food:hit,title:hit.name,note:'From your saved foods.'});
   else openSheet({mode:'food',food:{bc:code},title:'New product',note:`Barcode ${code} isn’t in your foods yet. ${S.vision?'Snap the Nutrition Facts label and Claude fills it in, or type':'Type'} the label values. It’s saved so the next scan is instant.`});
 };
-$('#scanLabel').onclick=async()=>{const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
+$('#scanLabel').onclick=async()=>{if(needVision())return;const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
   try{const r=await readLabel(file);openSheet(r?{mode:'food',food:r,title:'Check & save',note:'Read from the label. Check the numbers before saving.'}:{mode:'food',food:{},title:'No label found',note:'Couldn’t find a nutrition label. Try again straight-on, or type the values.'})}catch(e){toast(aiMsg(e))}};
-async function snapFlow(opts,msgEl){const file=await pickImage();if(!file)return;if(msgEl)msgEl.textContent='Claude is estimating your meal…';else toast('Claude is estimating your meal…');
+function needVision(msgEl){if(S.vision)return false;const m='Photo logging uses Claude. Open FORGE inside the Claude app or at claude.ai (signed in) to snap meals.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
+async function snapFlow(opts,msgEl){if(needVision(msgEl))return;const file=await pickImage();if(!file)return;if(msgEl)msgEl.textContent='Claude is estimating your meal…';else toast('Claude is estimating your meal…');
   try{const r=await estimateMeal({file,...opts});if(msgEl)msgEl.textContent='';openSheet({mode:'meal',title:r.name,name:(opts.place?opts.place+': ':'')+r.name,items:r.items,note:r.note,date:opts.date})}
   catch(e){const m=e&&e.message==='nofood'?'No food found in that photo. Try again with the whole plate in frame.':aiMsg(e);if(msgEl)msgEl.textContent=m;else toast(m)}}
 $('#snapMeal').onclick=()=>snapFlow({date:S.date});
+$('#fab').onclick=()=>snapFlow({date:curView==='today'?S.date:today()});
 $('#eoSnap').onclick=()=>snapFlow({date:today(),place:$('#eoPlace').value.trim(),desc:$('#eoDesc').value.trim()},$('#eoMsg'));
 $('#eoEst').onclick=async()=>{const place=$('#eoPlace').value.trim(),desc=$('#eoDesc').value.trim();if(!desc){$('#eoMsg').textContent='Tell me what you ordered.';return}
   $('#eoMsg').textContent='Claude is estimating your order…';
   try{const r=await estimateMeal({place,desc});$('#eoMsg').textContent='';openSheet({mode:'meal',title:r.name,name:(place?place+': ':'')+r.name,items:r.items,note:r.note,date:today()})}catch(e){$('#eoMsg').textContent=aiMsg(e)}};
+
+/* ================= standalone mode: FORGE's own accounts, database and AI server =================
+   Used when FORGE runs on its own website (not inside Claude). Needs web/config.js with the
+   Supabase project URL and public anon key; without it FORGE runs in this-device-only mode. */
+const SB={client:null,user:null};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
+const supaStore={
+  async _get(path){const{data,error}=await SB.client.from('user_docs').select('data').eq('path',path).maybeSingle();if(error)throw error;return data?data.data:null},
+  _set(path,v){v=clone(v);queue(path,async()=>{const{error}=await SB.client.from('user_docs').upsert({user_id:SB.user.id,path,data:v,updated_at:new Date().toISOString()});if(error)throw error})},
+  _del(path){queue(path,async()=>{const{error}=await SB.client.from('user_docs').delete().eq('path',path);if(error)throw error})},
+  async _list(prefix,limit){const{data,error}=await SB.client.from('user_docs').select('path,data').like('path',prefix+'%').order('path',{ascending:false}).limit(limit);if(error)throw error;return data||[]},
+  async getProfile(){return this._get('profile')},
+  putProfile(p){this._set('profile',p)},
+  async getDay(d){return this._get('days/'+d)},
+  putDay(d,v){this._set('days/'+d,{...v,d})},
+  async recentDays(){return(await this._list('days/',40)).map(r=>({...r.data,d:r.path.slice(5)}))},
+  async getWeek(m){return this._get('weeks/'+m)},
+  putWeek(m,v){this._set('weeks/'+m,v)},
+  async getWorkouts(){return(await this._list('workouts/',500)).map(r=>({...r.data,id:r.path.slice(9)}))},
+  putWorkout(w){this._set('workouts/'+w.id,w)},
+  delWorkout(id){this._del('workouts/'+id)},
+  async getLib(){const v=await this._get('lib/foods');return v?(v.items||[]):[]},
+  putLib(l){this._set('lib/foods',{items:l})},
+  async getChat(){const v=await this._get('coach/chat');return v?(v.msgs||[]):[]},
+  putChat(m){this._set('coach/chat',{msgs:m.slice(-40)})}
+};
+// Same interface as Claude's sample capability, backed by FORGE's own server function.
+function makeAI(){
+  async function call(body){
+    const{data,error}=await SB.client.functions.invoke('forge',{body});
+    if(error){let code='upstream_error',message=error.message;try{const j=await error.context.json();code=j.code||code;message=j.message||message}catch(e){}throw{code,message}}
+    return data;
+  }
+  async function toB64(blob){const b=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+  const sample=async(input,opts={})=>{
+    const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+    const images=opts.images?await Promise.all(opts.images.map(toB64)):[];
+    const r=await call({action:'ai',messages,images,tier:opts.modelTier||'default'});
+    const text=String(r&&r.text||'');if(opts.onText)opts.onText({text,delta:text});return{text,truncated:false};
+  };
+  sample.json=async(input,opts={})=>{const t=(await sample(input,opts)).text,a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw{code:'bad_json',message:'Unexpected answer'};return JSON.parse(t.slice(a,b+1))};
+  sample.limits=async()=>({images:true});
+  return sample;
+}
+function authScreen(){
+  return new Promise(resolve=>{
+    const w=document.createElement('div');w.id='authWrap';
+    w.innerHTML=`<div class="authCard">
+      <div class="brand" style="color:var(--barInk)"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="currentColor"/><path d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="var(--acc)"/></svg><span><b>FORGE</b><small>train · fuel · recover</small></span></div>
+      <h1 style="font-size:clamp(32px,7vw,44px);font-weight:300;font-stretch:112%;color:var(--barInk)">Train hard. <b style="font-weight:850">Eat on purpose.</b></h1>
+      <p style="opacity:.75">Macros, meal plans, recovery and a coach in one place. Sign in with your email; no password needed.</p>
+      <form id="auEmailF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="go" type="submit">Email me a sign-in code</button></form>
+      <form id="auCodeF" hidden style="display:grid;gap:10px"><label style="color:#c9c9c6">6-digit code from your email<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="123456"></label><button class="go" type="submit">Sign in</button><button type="button" class="ghost" id="auBack" style="color:var(--barInk)">Use a different email</button></form>
+      <p id="auMsg" class="small" aria-live="polite" style="opacity:.85;min-height:1.5em"></p>
+      <p class="tiny" style="opacity:.6">By continuing you agree to the <a href="terms.html" style="color:inherit">Terms</a> and <a href="privacy.html" style="color:inherit">Privacy Policy</a>. FORGE gives general fitness information, not medical advice.</p></div>`;
+    document.body.appendChild(w);
+    let email='';const msg=t=>{w.querySelector('#auMsg').textContent=t};
+    w.querySelector('#auEmailF').onsubmit=async e=>{e.preventDefault();email=w.querySelector('#auEmail').value.trim();msg('Sending…');
+      const{error}=await SB.client.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error){msg(error.message);return}
+      w.querySelector('#auEmailF').hidden=true;w.querySelector('#auCodeF').hidden=false;msg(`Code sent to ${email}. It can take a minute; check spam too.`);w.querySelector('#auCode').focus()};
+    w.querySelector('#auBack').onclick=()=>{w.querySelector('#auEmailF').hidden=false;w.querySelector('#auCodeF').hidden=true;msg('')};
+    w.querySelector('#auCodeF').onsubmit=async e=>{e.preventDefault();msg('Checking…');
+      const{data,error}=await SB.client.auth.verifyOtp({email,token:w.querySelector('#auCode').value.trim(),type:'email'});
+      if(error||!data.session){msg(error?error.message:'That code didn’t work. Try again.');return}
+      w.remove();resolve(data.session.user)};
+    SB.client.auth.onAuthStateChange((ev,session)=>{if(session&&document.body.contains(w)){w.remove();resolve(session.user)}});
+  });
+}
+async function standalone(){
+  if(S.mode!=='local'||window.claude)return;
+  try{await loadScript('config.js')}catch(e){}
+  const cfg=window.FORGE_CONFIG||{};
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey)return; // no backend configured: this-device-only mode
+  await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js');
+  SB.client=supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const{data}=await SB.client.auth.getSession();
+  SB.user=data.session?data.session.user:await authScreen();
+  Object.assign(store,supaStore);S.mode='supa';
+  S.sample=makeAI();S.vision=true;
+  $('#acctCard').hidden=false;$('#acctEmail').textContent=SB.user.email||'';
+}
+$('#signOut').onclick=async()=>{if(!SB.client)return;await SB.client.auth.signOut();location.reload()};
+$('#delAcct').onclick=async()=>{const b=$('#delAcct');
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to permanently delete your account and data';return}
+  b.disabled=true;b.textContent='Deleting…';
+  try{await SB.client.functions.invoke('forge',{body:{action:'delete_account'}});await SB.client.auth.signOut();try{localStorage.clear()}catch(e){}location.reload()}
+  catch(e){b.disabled=false;b.textContent='Delete my account';toast('Couldn’t delete your account. Try again.')}};
 
 /* ================= boot ================= */
 S.profile={...DEF};S._avoid=[];$('#bwDate').value=today();
 route();
 (async()=>{
   await store.init();
+  try{await standalone()}catch(e){console.error(e);status('Couldn’t reach your FORGE account')}
   const timer=setTimeout(()=>status('Still connecting… data may not be showing yet'),10000);
   try{
     const prof=await store.getProfile();if(prof)S.profile={...DEF,...prof,prefs:{...(prof.prefs||{})}};
@@ -1628,8 +1740,8 @@ route();
     await getWeek(mondayOf(today()));
   }catch(e){console.error(e);status('Couldn’t load saved data')}
   clearTimeout(timer);if(!pending)idle();
-  try{if(window.claude&&claude.use){S.sample=await claude.use('sample');if(S.sample&&S.sample.limits){const lm=await S.sample.limits();S.vision=!!(lm&&lm.images)}}}catch(e){}
-  $$('.needV').forEach(b=>b.hidden=!S.vision);$('#eoEst').hidden=!S.sample;$('#rcAi').hidden=!S.sample;
+  try{if(window.claude&&claude.use){S.sample=await claude.use('sample');S.vision=!!S.sample;if(S.sample&&S.sample.limits){const lm=await S.sample.limits().catch(()=>null);if(lm&&lm.images===false)S.vision=false}}}catch(e){}
+  $$('.needV').forEach(b=>b.hidden=false);$('#eoEst').hidden=!S.sample;$('#rcAi').hidden=!S.sample;
   route();
 })();
 }
