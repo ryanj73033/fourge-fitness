@@ -1,11 +1,11 @@
-# FORGE
+# ANVIL
 
-**Train · fuel · recover.** FORGE is a strength-training and nutrition app. It covers macro tracking, a meal planner, meal prep, eating out, a recovery center and an AI coach.
+**Train · fuel · recover.** ANVIL is a strength-training and nutrition app. It covers macro tracking, a meal planner, meal prep, eating out, a recovery center and an AI coach.
 
 ## What's inside
 | Folder | What it is |
 |---|---|
-| `web/` | The web app. It runs on its own site with FORGE accounts (Supabase), works as a home-screen app, and also runs inside Claude. |
+| `web/` | The web app. It runs on its own site with ANVIL accounts (Supabase), works as a home-screen app, and also runs inside Claude. |
 | `supabase/` | Database setup and the `forge` server function that holds the Claude API key and runs the AI features. |
 | `docs/LAUNCH.md` | **Step-by-step launch guide:** web app first, then the App Store. |
 | `mobile/` | The iPhone/Android app, built with Expo (React Native). See [`mobile/README.md`](mobile/README.md) to run it with Expo Go. |

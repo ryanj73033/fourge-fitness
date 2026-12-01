@@ -1,11 +1,11 @@
-# Launching FORGE as its own app
+# Launching ANVIL as its own app
 
 This guide covers two phases, which share the same accounts and data:
 
 - **Phase 1 is the web app**, at your own link. Anyone can sign up with their email and add it to their phone's home screen.
 - **Phase 2 is the App Store**. The Expo app in `mobile/` connects to the same backend.
 
-FORGE has three parts:
+ANVIL has three parts:
 
 | Piece | What it does | Service | Cost to start |
 |---|---|---|---|
@@ -24,8 +24,8 @@ Your Claude API key never goes into the app. It lives only on the server.
 2. Open **SQL Editor**, paste in `supabase/migrations/0001_forge_init.sql`, and click **Run**. This creates the data tables and the rules that let each user see only their own data.
 3. Go to **Authentication → Sign In / Providers** and make sure **Email** is on.
 4. Go to **Authentication → Email Templates → Magic Link** and add the sign-in code to the email, for example:
-   `<p>Your FORGE code: <strong>{{ .Token }}</strong></p>`
-   FORGE signs people in with a 6-digit code because codes work inside the home-screen app; links open in Safari instead.
+   `<p>Your ANVIL code: <strong>{{ .Token }}</strong></p>`
+   ANVIL signs people in with a 6-digit code because codes work inside the home-screen app; links open in Safari instead.
 5. Go to **Authentication → URL Configuration** and set **Site URL** to your app's address. Add it after step 3 if you don't have it yet.
 6. Go to **Project Settings → API** and copy the **Project URL** and the **anon public** key.
 
@@ -37,7 +37,7 @@ git clone https://github.com/ryanj73033/fourge-fitness && cd fourge-fitness
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF     # the ref is in your Project URL
 supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
-supabase secrets set FORGE_DAILY_AI_LIMIT=60     # optional: AI calls per user per day
+supabase secrets set ANVIL_DAILY_AI_LIMIT=60     # optional: AI calls per user per day
 supabase functions deploy forge
 ```
 Get the API key at **console.anthropic.com**, and **set a monthly spend limit there** so costs can't surprise you.
@@ -85,6 +85,6 @@ The Expo app in `mobile/` currently saves data on the phone and uses each person
 
 ## Costs at a glance
 - **Hosting and database:** free tiers are enough to start. Check each provider's plan limits as users grow, and their terms if you start charging.
-- **AI:** Anthropic bills per request. The daily per-user limit (`FORGE_DAILY_AI_LIMIT`) and your console spend limit cap it.
+- **AI:** Anthropic bills per request. The daily per-user limit (`ANVIL_DAILY_AI_LIMIT`) and your console spend limit cap it.
 - **App Store:** $99/year once you reach Phase 2.
 - **Domain:** optional, usually about $10–20/year.
