@@ -688,9 +688,8 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
           <option value="250">Lean bulk</option>
           <option value="500">Bulk</option></select></label>
         <label>Protein<select id="gProt">
-          <option value="std">Standard: 1 g per lb of bodyweight</option>
-          <option value="high">Higher protein: 1.25 g per lb</option>
-          <option value="vhigh">Max protein: 1.5 g per lb</option></select>
+          <option value="std">Standard: 1.2 g per lb of bodyweight</option>
+          <option value="high">Higher protein for my goal</option></select>
           <span class="tiny mute" id="gProtNote" style="font-weight:500"></span></label>
         <div><span class="small mute" style="font-weight:600">Training days</span><div class="dow" id="gDays" style="margin-top:6px"></div></div>
         <div class="f3">
@@ -752,7 +751,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
     <div class="row" style="margin-top:12px"><button type="button" id="signOut">Sign out</button><button type="button" class="ghost" id="delAcct" style="color:var(--accT)">Delete my account</button></div>
     <p class="tiny mute" style="margin-top:8px"><a href="privacy.html" style="color:inherit">Privacy Policy</a> · <a href="terms.html" style="color:inherit">Terms</a></p>
   </div>
-  <p class="small mute">Targets use the Mifflin-St Jeor equation and common sports-nutrition guidelines (protein 1 g per lb of bodyweight as standard, more for bulking or if you choose higher protein; fat ≥ 25% of calories). They're a starting point, not medical advice: adjust by how your weight actually trends over 2–3 weeks.</p>
+  <p class="small mute">Targets use the Mifflin-St Jeor equation and common sports-nutrition guidelines (protein 1.2 g per lb of bodyweight as standard, or higher for your goal if you choose; fat ≥ 25% of calories). They're a starting point, not medical advice: adjust by how your weight actually trends over 2–3 weeks.</p>
 </section>
 </main>
 <button type="button" class="fab" id="fab" aria-label="Snap a meal: take a photo of your food to log calories and macros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Snap meal</span></button>
@@ -1102,8 +1101,9 @@ const store={
 
 /* ================= targets ================= */
 const PHASE={'-500':'Cut','-250':'Slow cut','0':'Maintain','250':'Lean bulk','500':'Bulk'};
-const PROT={std:1,high:1.25,vhigh:1.5};
-function protPerLb(p){const g=+p.goal,base=PROT[p.prot]||1;return Math.max(base,g>=500?1.2:g>0?1.1:1)}
+// Standard 1.2 g/lb for everyone; "higher" depends on the goal (most on a cut to protect muscle and on a full bulk)
+const highFor=g=>(+g<0?1.4:+g>=500?1.4:+g>0?1.35:1.3);
+function protPerLb(p){return p.prot==='high'||p.prot==='vhigh'?highFor(p.goal):1.2}
 function calc(p){
   const bmr=10*p.wKg+6.25*p.hCm-5*p.age+(p.sex==='m'?5:-161),tdee=bmr*p.act;
   let k=tdee+(+p.goal);const floor=p.sex==='m'?1500:1200,floored=k<floor;if(floored)k=floor;
@@ -1650,7 +1650,7 @@ const ro=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));ro.observe($
 function renderGoalSum(){const p=S.profile,editing=!p.set||S.editGoals;$('#goalSum').hidden=editing;$('#goalEdit').hidden=!editing;$('#gCancel').hidden=!p.set;
   if(editing)return;const imp=p.units==='imp',ht=imp?`${Math.floor(p.hCm/2.54/12)}′${r0(p.hCm/2.54%12)}″`:`${r0(p.hCm)} cm`,wt=imp?`${r0(p.wKg*2.20462)} lb`:`${r1(p.wKg)} kg`;
   const act={1.2:'Mostly sitting',1.375:'Light activity',1.55:'Moderate activity',1.725:'Very active',1.9:'Athlete'}[p.act]||'Active';
-  const prot={std:'Standard protein',high:'Higher protein',vhigh:'Max protein'}[p.prot||'std'],dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const prot=`${protPerLb(p)} g protein per lb`,dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const goal=($('#gGoal').querySelector(`option[value="${p.goal}"]`)||{}).textContent||'Custom';
   $('#goalSum').innerHTML=`<div class="row"><div><span class="tiny mute" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:800">Your goal</span><h2 style="margin-top:4px">${esc(goal.split('—')[0].trim())}</h2></div>
     <span class="tag okk sp">✓ Set</span></div>
@@ -1664,7 +1664,7 @@ function renderProfile(){backupNudge();setTimeout(renderGoalSum,0);
   $('#gUnits').value=p.units;$('#gSex').value=p.sex;$('#gAge').value=p.age;
   $('#gW').value=imp?r1(p.wKg*LB):r1(p.wKg);$('#gWLbl').textContent=`Weight (${imp?'lb':'kg'})`;$('#bwLbl').textContent=`Weight (${imp?'lb':'kg'})`;
   const inch=p.hCm/2.54;$('#gFt').value=Math.floor(inch/12);$('#gIn').value=r1(inch%12);$('#gCm').value=r0(p.hCm);$('#hImp').hidden=!imp;$('#hMet').hidden=imp;
-  $('#gAct').value=String(p.act);$('#gGoal').value=String(p.goal);$('#gProt').value=p.prot||'std';$('#gMeals').value=String(p.meals);$('#gDiet').value=p.diet;$('#gNotes').value=p.notes||'';
+  $('#gAct').value=String(p.act);$('#gGoal').value=String(p.goal);$('#gProt').value=p.prot==='vhigh'?'high':(p.prot||'std');$('#gMeals').value=String(p.meals);$('#gDiet').value=p.diet;$('#gNotes').value=p.notes||'';
   $('#gTT').value=p.trainTime;$('#gWake').value=p.wake;$('#gCook').value=p.cook;$('#gCycle').checked=p.cycle!==false;
   $('#gDays').innerHTML=DAYN.map((n,i)=>`<button type="button" data-dw="${i}" aria-pressed="${(p.trainDays||[]).includes(i)}">${n}</button>`).join('');
   $('#gCustom').checked=!!p.custom;$('#customT').hidden=!p.custom;const b=base();['k','p','c','f'].forEach(k=>$('#t'+k.toUpperCase()).value=b[k]);
@@ -1688,8 +1688,10 @@ function renderTargets(){
   $('#targets').innerHTML=[['Calories',b.k,'kcal','--acc','k'],['Protein',b.p,'g','--p','p'],['Carbs',b.c,'g','--c','c'],['Fat',b.f,'g','--f','f']].map(([n,v,u,c,k])=>
     `<div class="tgt" style="border-top:4px solid var(${c})"><span class="num">${r0(v).toLocaleString()}</span><span class="small mute">${n} (${u})</span>${cyc&&(k==='k'||k==='c')?`<div class="tiny mute" style="margin-top:4px">Train ${tr[k].toLocaleString()} · Rest ${rs[k].toLocaleString()}</div>`:''}</div>`).join('');
   $('#tNote').textContent=p.custom?`Custom targets. The formula estimate would be ${auto.k} kcal (maintenance ≈ ${auto.tdee}).`
-   :`BMR ≈ ${auto.bmr} kcal · maintenance ≈ ${auto.tdee} kcal.${auto.floored?' Calories are held at a safe minimum; consider a slower cut.':''} Protein ${protPerLb(p)} g per lb of bodyweight${protPerLb(p)>(PROT[p.prot]||1)?` (raised for your ${+p.goal>=500?'bulk':'lean bulk'})`:''}, fat at least 25% of calories, carbs fill the rest.`;
-  const pl=protPerLb(p),pg=r0(p.wKg*2.20462*pl);$('#gProtNote').textContent=`= ${pg} g a day${pl>(PROT[p.prot]||1)?`, raised to ${pl} g/lb because you’re ${+p.goal>=500?'bulking':'lean bulking'}`:''}.`;
+   :`BMR ≈ ${auto.bmr} kcal · maintenance ≈ ${auto.tdee} kcal.${auto.floored?' Calories are held at a safe minimum; consider a slower cut.':''} Protein ${protPerLb(p)} g per lb of bodyweight, fat at least 25% of calories, carbs fill the rest.`;
+  const pl=protPerLb(p),pg=r0(p.wKg*2.20462*pl),gname={'-500':'cut','-250':'slow cut','0':'maintenance','250':'lean bulk','500':'bulk'}[String(p.goal)]||'goal';
+  {const o=$('#gProt option[value="high"]');if(o)o.textContent=`Higher protein for your ${gname}: ${highFor(p.goal)} g per lb`}
+  $('#gProtNote').textContent=`= ${pg} g a day.${p.prot==='std'||!p.prot?` Higher protein would be ${r0(p.wKg*2.20462*highFor(p.goal))} g.`:''}`;
 }
 $('#gDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');S.profile=readForm();renderTargets()});
 $('#gForm').addEventListener('input',e=>{if(e.target.id==='gUnits'){S.profile=readForm();renderProfile();return}if(e.target.id==='gCustom')$('#customT').hidden=!e.target.checked;
