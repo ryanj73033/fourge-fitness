@@ -5,7 +5,9 @@
 ## What's inside
 | Folder | What it is |
 |---|---|
-| `web/` | The single-file web app (`index.html`). It's published on Claude, which provides its storage and AI features. |
+| `web/` | The web app. It runs on its own site with FORGE accounts (Supabase), works as a home-screen app, and also runs inside Claude. |
+| `supabase/` | Database setup and the `forge` server function that holds the Claude API key and runs the AI features. |
+| `docs/LAUNCH.md` | **Step-by-step launch guide:** web app first, then the App Store. |
 | `mobile/` | The iPhone/Android app, built with Expo (React Native). See [`mobile/README.md`](mobile/README.md) to run it with Expo Go. |
 
 ## Features
@@ -17,7 +19,10 @@
 - **Recover:** readiness score from sleep, soreness, stress, energy, fueling, training load and wearable data (recovery %, HRV, resting HR); tips to fuel tomorrow.
 - **Coach:** AI chat that knows your goals, intake, check-ins and sessions.
 
-## Quick start (mobile)
+## Launch it
+Follow **[docs/LAUNCH.md](docs/LAUNCH.md)**.
+
+## Quick start (mobile, for development)
 ```bash
 cd mobile
 bash setup.sh          # creates ../forge-app with matching Expo packages
