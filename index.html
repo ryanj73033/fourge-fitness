@@ -227,10 +227,6 @@ details.sess td:last-child{text-align:right}
 .scanrow button{border-radius:14px;min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;padding:8px 4px;background:var(--card)}
 .scanrow button.go{background:var(--acc);color:#fff}
 .scanrow svg{width:22px;height:22px}
-.score{position:relative;width:min(210px,58vw);aspect-ratio:1}
-.score svg{width:100%;height:100%;transform:rotate(-90deg)}
-.score .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-#rcArc{transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
 .lv{display:flex;gap:6px;margin-top:6px}
 .lv button{flex:1;min-height:42px;padding:0 6px}
 .lv button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -359,6 +355,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 .celeBox b{font-size:clamp(34px,8vw,52px);font-weight:900;font-stretch:115%;line-height:1}
 .celeBox span:last-child{color:#cfe2ff;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.celeBox{animation:pop .5s cubic-bezier(.2,1.4,.3,1) both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+.install{border-color:#23406f;background:linear-gradient(135deg,#0f2550,#0b1220 70%)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -411,9 +408,6 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
       <a class="bs" href="#log"><span class="num" id="bsStreak">0</span><span class="l">Day streak →</span></a>
     </div>
   </div>
-  <div class="card lvl" id="lvlCard"></div>
-  <div class="card" id="winsCard"></div>
-  <div class="card" id="recapCard"></div>
   <div class="setup" id="setup" hidden>
     <div class="row"><h3 style="color:inherit">Set up ANVIL</h3><span class="tiny sp" style="opacity:.7">Takes about 3 minutes</span></div>
     <ol>
@@ -422,6 +416,10 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
       <li id="su3"><span class="n">3</span><span>Build this week's meal plan</span><button type="button" data-go="plan">Build</button></li>
     </ol>
   </div>
+  <div class="card install" id="installCard" hidden></div>
+  <div class="card lvl" id="lvlCard"></div>
+  <div class="card" id="winsCard"></div>
+  <div class="card" id="recapCard"></div>
   <div class="card">
     <div class="row" style="margin-bottom:16px">
       <h2 id="dayTitle">Today</h2><span class="tag" id="dayType"></span>
@@ -731,6 +729,12 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
     <p class="mute" style="margin-top:8px;max-width:70ch">Tap once to <b style="color:var(--ink)">★ favorite</b> (the planner uses it more), tap again to <b style="color:var(--ink)">✕ never</b> (it's never used), a third time to reset. Your plan rebuilds around these.</p>
     <div id="picker" style="display:grid;gap:16px;margin-top:16px"></div>
     <div class="row" style="margin-top:16px"><button class="go" type="button" id="prefDone">Save & rebuild my week</button><span class="small mute" id="prefMsg" aria-live="polite"></span></div>
+  </div>
+  <div class="card" id="dataCard">
+    <h3>Your data</h3>
+    <p class="small mute" style="margin-top:6px" id="dataNote">Everything is saved on this device only. Download a backup now and then, so you never lose your logs, workouts and plans if you switch phones or clear your browser.</p>
+    <div class="row" style="margin-top:12px"><button type="button" class="go" id="expData">Download backup</button><button type="button" id="impData">Restore from backup</button><button type="button" class="ghost" id="wipeData" style="color:var(--accT)">Erase all data</button></div>
+    <p class="tiny mute" id="dataMsg" aria-live="polite" style="margin-top:8px"></p>
   </div>
   <div class="card" id="acctCard" hidden>
     <h3>Account</h3>
@@ -1631,7 +1635,7 @@ function drawChart(svg){const c=charts.get(svg);if(!c)return;if(c.trend)return d
 const ro=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));ro.observe($('#progChart'));ro.observe($('#trendChart'));
 
 /* ================= PROFILE ================= */
-function renderProfile(){
+function renderProfile(){backupNudge();
   const p=S.profile,imp=p.units==='imp';
   $('#gUnits').value=p.units;$('#gSex').value=p.sex;$('#gAge').value=p.age;
   $('#gW').value=imp?r1(p.wKg*LB):r1(p.wKg);$('#gWLbl').textContent=`Weight (${imp?'lb':'kg'})`;$('#bwLbl').textContent=`Weight (${imp?'lb':'kg'})`;
@@ -1757,52 +1761,7 @@ function renderWater(day,t){
 }
 $('#waterBtns').addEventListener('click',async e=>{const b=e.target.closest('[data-water]');if(!b)return;const day=await getDay(S.date);day.water=Math.max(0,(day.water||0)+ +b.dataset.water);saveDay(S.date);renderWater(day,targetsFor(S.date))});
 
-/* ================= recovery ================= */
-async function readiness(d){
-  const day=await getDay(d),rec=day.rec||null,yd=addDays(d,-1),prev=await getDay(yd),pt=targetsFor(yd),ps=sum(prev.foods);
-  const q=rec?.q||3,sl=rec&&rec.sleep!=null&&rec.sleep!==''?+rec.sleep:null;
-  const parts={sleep:sl==null?18:Math.min(30,Math.max(0,(sl-4)/4)*30*(.7+.075*q)),
-    body:rec?(5-(rec.sore||3))/4*15+(5-(rec.stress||3))/4*10+((rec.energy||3)-1)/4*10:17.5,
-    fuel:prev.foods.length?Math.min(1,ps.p/pt.p)*15+Math.max(0,Math.min(1,(ps.k/pt.k-.6)/.3))*10:15,
-    load:(n=>n<=1?10:n===2?6:2)(S.workouts.filter(w=>w.date>=addDays(d,-2)&&w.date<d).length)};
-  return{score:r0(parts.sleep+parts.body+parts.fuel+parts.load),parts,rec,fedYesterday:prev.foods.length>0};
-}
-const band=s=>s>=80?['Primed to <b>push</b>.','Everything lines up. A good day to chase a top set or a PR.']:s>=65?['Ready to <b>train</b>.','Train as planned; keep your warm-ups honest.']:s>=45?['Train, but <b>dial it back</b>.','Keep the session, trim a set or two, or cap your effort at RPE 7–8.']:['Today is for <b>recovery</b>.','Go light, take a walk or swap in mobility work. Fuel and sleep will do more than another hard session.'];
-S.ci={};
 function renderCoachPage(){$('#rcDate').textContent=nice(today());renderMotivation();renderCoach()}
-async function renderTomorrow(){
-  const tm=addDays(today(),1),t=targetsFor(tm),w=await getWeek(mondayOf(tm)),pl=w.days[tm];
-  $('#tomorrow').innerHTML=`<div class="row"><h3>Tomorrow</h3><span class="tag ${t.train?'hot':''} sp">${t.train?'Training day':'Rest day'}</span></div>
-  <p class="small mute" style="margin-top:6px">${t.k.toLocaleString()} kcal · ${t.p} g P · ${t.c} g C · ${t.f} g F${t.train?` · session at ${fmtT(toMin(S.profile.trainTime))} ${ampm(toMin(S.profile.trainTime))}`:''}</p>
-  ${pl?`<ul class="list" style="margin-top:8px">${pl.meals.map(m=>`<li><span class="num" style="font-size:15px;min-width:4.6em">${fmtT(m.t)} ${ampm(m.t)}</span><span class="nm small"><b>${esc(m.name)}</b>${m.role?` <span class="mute">· ${m.role}-workout</span>`:''}</span></li>`).join('')}</ul>
-  <p class="small" style="margin-top:10px"><b>Prep tonight:</b> ${esc(prepTonight(pl))}</p>`:'<div class="empty" style="margin-top:10px">No plan for tomorrow yet. <a href="#plan" style="color:var(--accT);font-weight:700">Build your week</a></div>'}`;
-}
-function prepTonight(pl){const b=pl.meals[0],ck=b.items.filter(i=>i.id&&COOK[i.id]).map(i=>i.food.toLowerCase());
-  return ck.length?`cook the ${ck.join(' and ')} for your ${b.slot.toLowerCase()} (${b.name}) so the morning is grab-and-go.`:`set out what you need for ${b.name}; it takes about ${b.prep||5} minutes.`}
-async function recoveryTips(){
-  const d=today(),tm=addDays(d,1),day=await getDay(d),t=targetsFor(d),tt=targetsFor(tm),s=sum(day.foods),rec=day.rec||{},hr=new Date().getHours(),imp=S.profile.units==='imp',tips=[];
-  const add=(ic,title,body,tag)=>tips.push({ic,title,body,tag});
-  if(!day.foods.length)add('!','Log today’s food first','Tips get specific once ANVIL knows what you ate. Snap a meal, scan a barcode or log a planned meal.','Setup');
-  else{
-    const pl=t.p-s.p;
-    if(pl>20)add('P',`Close your protein gap: ${r0(pl)} g left`,'Protein drives muscle repair. Easy wins: 250 g Greek yogurt ≈ 26 g, one scoop of whey ≈ 24 g, 170 g chicken breast ≈ 53 g. Cottage cheese before bed is a slow-digesting option.','Tonight');
-    else add('P','Protein target hit','Muscle repair is covered. Tomorrow, keep spreading protein across meals at roughly 25–50 g each.','Done');
-    if(tt.train&&s.c<t.c*.85)add('C',`Top off carbs for tomorrow: +${r0(t.c-s.c)} g`,'Tomorrow is a training day, and carbs tonight refill muscle glycogen. 1 cup cooked rice ≈ 45 g, a medium potato ≈ 37 g, a banana ≈ 27 g.','Tonight');
-    if(!tt.train&&s.c>t.c*1.15)add('C','Rest day tomorrow','You don’t need a big carb load tonight. Lean on protein, vegetables and some healthy fat.','Tonight');
-    if(s.k<t.k*.7&&hr>=17)add('kcal',`${r0(t.k-s.k).toLocaleString()} kcal under target`,`A gap this big slows recovery and hurts tomorrow’s session${+S.profile.goal<0?', even on a cut':''}. Eat a full, balanced dinner.`,'Tonight');
-    if(s.k>t.k*1.15)add('kcal',`${r0(s.k-t.k).toLocaleString()} kcal over target`,'One day doesn’t move your trend. Get back to plan tomorrow; there’s no need to “make up” for it.','Mindset');
-  }
-  const wml=day.water||0,wt=t.water*1000;
-  if(wml<wt*.8)add('H₂O',`Drink ${imp?r0((wt-wml)/29.57)+' oz':r1((wt-wml)/1000)+' L'} more water`,'Even mild dehydration hurts strength and recovery. Spread it over the evening and taper off in the last hour before bed.','Tonight');
-  if(rec.sleep!=null&&rec.sleep<7)add('Zz',`Only ${rec.sleep} h of sleep last night`,'Aim for 7–9 h tonight: same bedtime, cool dark room, screens off 30–60 min before bed, and no caffeine in the 8 hours before sleep.','Tonight');
-  else add('Zz','Protect tonight’s sleep','Most recovery happens while you sleep. Keep a consistent bedtime and a cool, dark room.','Tonight');
-  if((rec.sore||0)>=4)add('↻','High soreness','Active recovery beats the couch: a 20–30 min walk or easy bike plus 10 min of mobility on sore areas. Use extra warm-up sets tomorrow.','Tomorrow');
-  if((rec.stress||0)>=4)add('~','Stress is running high','A 10-minute walk outside or slow breathing (4 s in, 6 s out) helps you wind down. Keep tomorrow’s intensity moderate.','Tonight');
-  if(S.workouts.filter(w=>w.date>addDays(d,-3)&&w.date<=d).length>=3)add('!','3 sessions in 3 days','You adapt during rest. If your lifts are slipping, take a rest day or a lighter session.','Tomorrow');
-  if(tt.train)add('⏱','Pre-workout timing tomorrow',`Session at ${fmtT(toMin(S.profile.trainTime))} ${ampm(toMin(S.profile.trainTime))}: eat a carb-forward meal 2–3 h before, or a light snack 60–90 min before.`,'Tomorrow');
-  return tips;
-}
-
 /* ================= food library, scanning & photo logging ================= */
 const libKey=s=>String(s||'').replace(/\D/g,'').replace(/^0+/,'');
 const libByName=n=>{n=String(n||'').trim().toLowerCase();return n?S.lib.find(x=>x.name.toLowerCase()===n):null};
@@ -1950,7 +1909,7 @@ function authScreen(){
 <path d="M150 388h236" stroke="#9fd0ff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
 <g filter="url(#av3sg)" stroke-linecap="round"><path d="M318 160 300 96" stroke="#eaf4ff" stroke-width="9"/><path d="M340 156l40-56" stroke="#9fd0ff" stroke-width="8"/><path d="M296 166 246 122" stroke="#9fd0ff" stroke-width="7"/><path d="M356 168l64-22" stroke="#eaf4ff" stroke-width="6"/><path d="M322 108v-2M392 112h2M262 104h2" stroke="#fff" stroke-width="12"/></g></svg><span><b>ANVIL</b><small>train · fuel · recover</small></span></div>
       <h1 style="font-size:clamp(32px,7vw,44px);font-weight:300;font-stretch:112%;color:var(--barInk)">Train hard. <b style="font-weight:850">Eat on purpose.</b></h1>
-      <p style="opacity:.75">Macros, meal plans, recovery and a coach in one place. Sign in with your email; no password needed.</p>
+      <p style="opacity:.75">Macros, meal plans, training programs and a coach in one place. Sign in with your email; no password needed.</p>
       <form id="auEmailF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="go" type="submit">Email me a sign-in code</button></form>
       <form id="auCodeF" hidden style="display:grid;gap:10px"><label style="color:#c9c9c6">6-digit code from your email<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="123456"></label><button class="go" type="submit">Sign in</button><button type="button" class="ghost" id="auBack" style="color:var(--barInk)">Use a different email</button></form>
       <p id="auMsg" class="small" aria-live="polite" style="opacity:.85;min-height:1.5em"></p>
@@ -2072,14 +2031,14 @@ async function renderWins(){
   const d=today();await getDay(d);const items=winsFor(d),done=items.filter(x=>x[2]).length,C=2*Math.PI*52;
   let perfect=0;for(let i=1;i<200;i++){const dd=addDays(d,-i);if(!S.days[dd])break;if(winsFor(dd).every(x=>x[2]))perfect++;else break}
   if(items.every(x=>x[2]))perfect++;
-  const btn={weigh:'Weigh in',log:'Log food',water:'+ Water',train:'Start workout',recover:'Check in'};
+  const btn={weigh:'Weigh in',log:'Log food',water:'+ Water',train:'Start workout'};
   $('#winsCard').innerHTML=`<div class="row"><h3>Today’s wins</h3><span class="small mute sp">Perfect-day streak: <b style="color:var(--ink)">${perfect}</b></span></div>
   <div class="wins" style="margin-top:12px">
     <div class="wring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${done/items.length*C} ${C}" opacity="${done?1:0}"/></svg><div class="mid"><span class="num" style="font-size:34px;line-height:1">${done}/${items.length}</span><span class="tiny mute">done</span></div></div>
     <div>${done===items.length?`<div class="perfect"><svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 3c4 4 8 8 8 14a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 2 5 4 5-1-4 0-7 2-10z" fill="currentColor"/></svg>Perfect day. Keep the streak going tomorrow.</div>`:''}
       ${items.map(([a,l,ok])=>`<div class="win ${ok?'done':''}"><span class="ck" aria-hidden="true">${ok?'✓':''}</span><span class="wt">${esc(l)}</span>${ok?'':`<button type="button" data-win="${a}">${btn[a]}</button>`}</div>`).join('')}</div>
   </div>`;
-  updateProgress();renderRecap();
+  updateProgress();renderRecap();renderInstall();
 }
 $('#winsCard').addEventListener('click',async e=>{const b=e.target.closest('[data-win]');if(!b)return;const a=b.dataset.win;
   if(a==='weigh'){$('#weighCard').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('#wiVal').focus(),400)}
@@ -2443,6 +2402,29 @@ function celebrate(title,sub){
   const L=['Strike while it’s hot.','Pressure makes steel.','Every rep is a hammer strike.','Built, not born.','Heat. Pressure. Results.','Get hammered into shape.','Iron sharpens iron.','Forged one day at a time.'];$('#spLine').textContent=L[Math.random()*L.length|0];
   sp.onclick=hide;setTimeout(hide,matchMedia('(prefers-reduced-motion: reduce)').matches?700:2500)})();
 
+/* ================= backup, restore, install ================= */
+const LSKEYS=()=>Object.keys(localStorage).filter(k=>k.startsWith('lf:'));
+$('#expData').onclick=()=>{try{const data={app:'ANVIL',v:1,exported:new Date().toISOString(),keys:{}};LSKEYS().forEach(k=>data.keys[k]=localStorage.getItem(k));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`anvil-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  S.profile.lastBackup=today();store.putProfile(S.profile);$('#dataMsg').textContent=`Backup saved (${Object.keys(data.keys).length} items). Keep it in Files, iCloud Drive or email it to yourself.`}
+  catch(e){$('#dataMsg').textContent='Couldn’t create the backup in this view. Open ANVIL in Safari or Chrome and try again.'}};
+$('#impData').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||d.app!=='ANVIL'&&d.app!=='FORGE'||!d.keys)throw 0;
+    if(!confirmBox('Replace everything on this device with this backup?'))return;
+    LSKEYS().forEach(k=>localStorage.removeItem(k));Object.entries(d.keys).forEach(([k,v])=>{if(k.startsWith('lf:')&&typeof v==='string')localStorage.setItem(k,v)});
+    toast('Backup restored');setTimeout(()=>location.reload(),600)}catch(e){$('#dataMsg').textContent='That file isn’t an ANVIL backup.'}};i.click()};
+$('#wipeData').onclick=()=>{if(!confirmBox('Erase all your ANVIL data on this device? Download a backup first if you might want it back.'))return;LSKEYS().forEach(k=>localStorage.removeItem(k));toast('All data erased');setTimeout(()=>location.reload(),600)};
+function confirmBox(msg){try{return window.confirm(msg)}catch(e){return true}}
+function renderInstall(){const el=$('#installCard');if(!el)return;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(standalone||window.claude||S.profile.hideInstall||location.protocol!=='https:'&&!/localhost/.test(location.host)){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><h3>Put ANVIL on your home screen</h3>
+    <p class="small mute" style="margin-top:6px">${ios?'In Safari, tap <b style="color:var(--ink)">Share</b> <span aria-hidden="true">⬆︎</span>, then <b style="color:var(--ink)">Add to Home Screen</b>.':'Open your browser menu and tap <b style="color:var(--ink)">Install app</b> or <b style="color:var(--ink)">Add to Home Screen</b>.'} It opens full-screen like a real app and keeps your data safer.</p></div>
+    <button type="button" class="x" id="hideInstall" aria-label="Dismiss">×</button></div>`;
+  $('#hideInstall').onclick=()=>{S.profile.hideInstall=true;store.putProfile(S.profile);el.hidden=true}}
+function backupNudge(){const n=$('#dataNote');if(!n)return;const supa=S.mode==='supa'||S.mode==='cloud';$('#dataCard').hidden=supa;
+  const lb=S.profile.lastBackup;$('#dataMsg').textContent=lb?`Last backup: ${nice(lb)}.`:'No backup yet.'}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 /* ================= boot ================= */
 S.profile={...DEF};S._avoid=[];$('#bwDate').value=today();
 route();
