@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "FORGE",
+    "slug": "forge-fitness",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0d0e10",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yourname.forge"
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "FORGE uses the camera to scan food barcodes and photograph meals and nutrition labels." }],
+      ["expo-image-picker", { "photosPermission": "FORGE lets you pick a photo of your meal or a nutrition label to log it.", "cameraPermission": "FORGE uses the camera to photograph meals and nutrition labels." }]
+    ]
+  }
+}
