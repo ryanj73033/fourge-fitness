@@ -305,7 +305,7 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
 .spBar{display:block;width:160px;height:3px;border-radius:3px;background:#ffffff18;overflow:hidden;margin-top:10px}.spBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1f63e6,#9fd0ff);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){
  .spLogo{animation:spIn .8s cubic-bezier(.2,.9,.2,1.2) both}
- .spFlame{transform-origin:22px 11px;animation:flick 0.9s ease-in-out .5s infinite alternate}
+ 
  .spWord{animation:spTrack 1s cubic-bezier(.2,.8,.2,1) .15s both}
  .spTag{animation:spFade .6s ease .6s both}
  .spBar i{animation:spLoad 1.5s cubic-bezier(.6,0,.2,1) .2s both}
@@ -317,7 +317,7 @@ main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var
  .view.on>*{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}.view.on>*:nth-child(2){animation-delay:.04s}.view.on>*:nth-child(3){animation-delay:.08s}.view.on>*:nth-child(4){animation-delay:.12s}
  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
-header{border-bottom:1px solid #121a28;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bar) 88%,transparent)!important}
+header{border-bottom:1px solid #121a28}
 .card{background:linear-gradient(180deg,#0e1520,#0b1018);border-color:var(--line);box-shadow:0 1px 0 #ffffff06 inset,0 18px 40px -28px #000}
 button.go{box-shadow:0 8px 24px -10px #2f7bffcc}
 button.go:hover{filter:brightness(1.12)}
@@ -351,11 +351,11 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="spl">
-  <svg class="spLogo" viewBox="0 0 32 32"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="#eef3ff"/><path class="spFlame" d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="#5ea4ff"/></svg>
+  <svg width="92" height="92" viewBox="0 0 32 32" aria-hidden="true" class="spLogo"><defs><linearGradient id="hx2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx2)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg>
   <b class="spWord">FORGE</b><span class="spTag">Train. Fuel. Level up.</span><i class="spBar"><i></i></i></div></div>
 <header><div class="bar">
   <a class="brand" href="#today" aria-label="FORGE home">
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="currentColor"/><path d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="var(--acc)"/></svg>
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="hx1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx1)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg>
     <span><b>FORGE</b><small>train · fuel · level up</small></span>
   </a>
   <span id="status">Loading…</span>
@@ -1742,7 +1742,7 @@ function authScreen(){
   return new Promise(resolve=>{
     const w=document.createElement('div');w.id='authWrap';
     w.innerHTML=`<div class="authCard">
-      <div class="brand" style="color:var(--barInk)"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h19c0 4-3 6-7 6h-1l2 6h3v3H9v-3h3l2-6h-2c-4 0-6-2-8-6z" fill="currentColor"/><path d="M22 4c3 2 4 4 2 7-1-2-3-2-4-1 0-2 1-4 2-6z" fill="var(--acc)"/></svg><span><b>FORGE</b><small>train · fuel · recover</small></span></div>
+      <div class="brand" style="color:var(--barInk)"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="hx3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#1f63e6"/></linearGradient></defs><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#hx3)" stroke-width="2.6" stroke-linejoin="round"/><path d="M13.1 9.6h7.5l-.75 2.5h-4.4l-.5 1.9h4l-.75 2.5h-4l-1.25 5.1h-3z" fill="#eef3ff"/></svg><span><b>FORGE</b><small>train · fuel · recover</small></span></div>
       <h1 style="font-size:clamp(32px,7vw,44px);font-weight:300;font-stretch:112%;color:var(--barInk)">Train hard. <b style="font-weight:850">Eat on purpose.</b></h1>
       <p style="opacity:.75">Macros, meal plans, recovery and a coach in one place. Sign in with your email; no password needed.</p>
       <form id="auEmailF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="go" type="submit">Email me a sign-in code</button></form>
