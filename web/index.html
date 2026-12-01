@@ -361,6 +361,14 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 .eoItems{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.eoItems li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;font-size:14px}
 .amt{display:grid;gap:10px;border:1px solid #23406f;background:linear-gradient(180deg,#0e1a30,#0b1220);border-radius:16px;padding:12px}
 .amt .seg button{min-height:44px;padding:0 12px}.amt .seg button[aria-pressed=true]{background:var(--acc);color:#fff}.amtTot{display:grid;gap:2px}.amtBig{font-size:15px;color:var(--mute)}.amtBig b{font-size:34px;color:#fff;margin-right:4px}
+.fsWrap{position:relative;margin-top:12px}
+.fsBox{display:flex;align-items:center;gap:10px;background:var(--soft);border:1.5px solid #23406f;border-radius:16px;padding:0 14px;min-height:54px}
+.fsBox:focus-within{border-color:var(--accT);box-shadow:0 0 0 4px #2f7bff33}
+.fsBox svg{width:20px;height:20px;color:var(--accT);flex:none}.fsBox input{border:0;background:none;padding:0;min-height:50px;font-size:16px;flex:1;outline:none;box-shadow:none}
+.fsList{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#0d1420;border:1px solid #23406f;border-radius:16px;box-shadow:0 24px 60px -20px #000;max-height:min(60vh,460px);overflow:auto;padding:6px}
+.fsh{font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accT);padding:10px 12px 4px}
+.fsr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px 12px;min-height:52px;color:var(--ink);font-weight:500}
+.fsr:hover,.fsr:focus-visible{background:var(--soft)}.fsr .num b{font-size:17px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -483,6 +491,11 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
   <div class="grid2">
     <div class="card">
       <h3>Add food</h3>
+      <div id="fSearchWrap" class="fsWrap">
+        <label class="fsBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="fSearch" type="search" autocomplete="off" placeholder="Search any food: chicken breast, Oikos yogurt, Big Mac…" aria-label="Search foods"></label>
+        <div id="fResults" class="fsList" hidden role="listbox"></div>
+      </div>
       <div class="scanrow" style="margin-top:12px">
         <button type="button" id="snapMeal" class="needV go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap a meal</button>
         <button type="button" id="scanBc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Scan barcode</button>
@@ -490,7 +503,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
       </div>
       <form id="foodForm" style="display:grid;gap:10px;margin-top:12px">
         <div class="f2">
-          <label>Food<input id="fName" list="foodList" autocomplete="off" placeholder="Search or type a food" required></label>
+          <label>Or type it in<input id="fName" list="foodList" autocomplete="off" placeholder="Food name" required></label>
           <label>Meal<select id="fMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label>
         </div>
         <div class="f4">
@@ -1867,7 +1880,7 @@ function updAmt(){const el=$('#shTot');if(!el)return;S._u=($('#shUnit [aria-pres
   const K=+$('#shK').value||0,P=+$('#shP').value||0,C=+$('#shC').value||0,F=+$('#shF').value||0;
   el.innerHTML=`<span class="tiny mute">You’re logging ${g?`${r0(g)} g (${r1(g/28.35)} oz) = `:''}${Math.round(m*100)/100} serving${m===1?'':'s'}</span><div class="amtBig"><b class="num">${r0(K*m)}</b> kcal</div><span class="mc"><b class="P">${r1(P*m)}g protein</b> · <b class="C">${r1(C*m)}g carbs</b> · <b class="F">${r1(F*m)}g fat</b></span>`}
 $('#sheet').addEventListener('input',e=>{if(e.target.closest('#shAmt,#shSg,#shK,#shP,#shC,#shF'))updAmt()});
-const rerender=()=>({today:renderToday,eat:renderEat})[curView]?.();
+const rerender=()=>({today:renderToday,log:renderToday,eat:renderEat})[curView]?.();
 $('#sheet').addEventListener('click',async e=>{
   const ub=e.target.closest('#shUnit [data-u]');
   if(ub){const prev=S._u||'serv',nu=ub.dataset.u,sg=+$('#shSg').value||0,v=+$('#shAmt').value||0;
@@ -2406,6 +2419,17 @@ const GEN=[
 ['Asparagus','asparagus','side',100,20,2.2,3.9,0.1],['Corn','corn|corn on the cob','ear',100,90,3.3,19,1.4,0,1],['Peas','peas','½ cup',80,65,4.3,11,0.3],['Mixed vegetables','veggies|vegetables|mixed vegetables','cup',150,80,4,15,0.5],['Fruit cup','fruit|fruit cup','cup',150,80,1,20,0.3],['Cottage cheese','cottage cheese','cup',226,180,24,8,5],['Greek yogurt','greek yogurt|yogurt','container',170,100,17,6,0.7,0,1],
 ['Butter','butter','tbsp',14,100,0,0,11,0,1],['Ranch','ranch','2 tbsp',30,130,0.5,2,13,0,1],['Mayo','mayo|mayonnaise','tbsp',14,95,0,0,10,0,1]];
 // columns: name, aliases, serving label, grams/serving, kcal, P, C, F, sized(small/large applies), countable(number = how many)
+// typical weights so any of these can be logged by grams or ounces too
+const GEN_G={'Cheeseburger':119,'Hamburger':100,'Double cheeseburger':165,'Burger':250,'Turkey burger':220,'Veggie burger':220,'Big Mac':219,'Whopper':290,'Quarter Pounder with cheese':200,'McChicken':143,
+'Fried chicken sandwich':200,'Grilled chicken sandwich':200,'Fried chicken':110,'Burrito':450,'Burrito bowl':500,'Taco':100,'Fish taco':120,'Quesadilla':300,'Nachos':400,'Chips & salsa':140,'Enchiladas':150,
+'Pad thai':400,'Fried rice':350,'Chicken fried rice':380,'Lo mein':400,'Sushi roll':200,'Poke bowl':450,'Ramen':600,'Pho':650,'Spaghetti & meatballs':450,'Chicken alfredo':500,'Lasagna':250,'Mac & cheese':200,
+'Chicken tikka masala':550,'Gyro':300,'Fish & chips':450,'Fried fish':150,'Caesar salad with chicken':320,'Caesar salad':200,'Grilled chicken salad':350,'Side salad':100,'Cobb salad':400,'Hot dog':100,
+'Sub (6-inch turkey)':220,'Footlong sub':440,'Italian sub':230,'Chicken wrap':250,'Turkey sandwich':200,'PB&J':120,'Grilled cheese':140,'BLT':180,'Tuna sandwich':200,'Pulled pork sandwich':230,'Philly cheesesteak':300,
+'Ribs':350,'Meatloaf':120,'Chili':250,'Chicken noodle soup':245,'Mashed potatoes':210,'Breakfast sandwich':160,'Egg McMuffin-style':137,'Bagel with cream cheese':135,'Waffle':75,'French toast':65,'Cereal with milk':300,
+'Donut':75,'Muffin':113,'Egg bites':130,'Breakfast burrito':250,'Omelette':250,'Scrambled eggs':120,'Avocado toast':120,'Peanut butter toast':50,'Granola bar':25,'Cookie':50,'Brownie':60,'Milkshake':500,'Soft pretzel':140,
+'Smoothie':470,'Protein smoothie':470,'Latte':470,'Frappuccino':470,'Iced coffee':470,'Soda':355,'Diet soda':355,'Sweet tea':470,'Sports drink':590,'Energy drink':250,'Beer':355,'Light beer':355,'Wine':148,
+'Protein shake':330,'Miso soup':240,'Edamame':150,'Spring roll':85,'Dumplings':30,'Onion rings':120,'Orange chicken':160,'Teriyaki chicken':170,'Beef and broccoli':150};
+GEN.forEach(r=>{if(!r[3]&&GEN_G[r[0]])r[3]=GEN_G[r[0]]});
 const SIZE={small:.7,kids:.6,regular:1,medium:1,large:1.35,'extra large':1.6,xl:1.6,double:2,triple:3};
 const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,dozen:12,couple:2,few:3,half:.5,some:1};
 function lookupIndex(){if(S._lix)return S._lix;const out=[];
@@ -2439,6 +2463,43 @@ function describeLookup(text){
   const parts=tx.replace(/\b(with a side of|along with|plus|and|with|&|\+)\b/gi,',').split(/[,;\n]+/).map(s=>s.replace(/~/g,'').trim()).filter(s=>s&&!/^(a|an|some|the)$/i.test(s));
   const res=parts.map(parsePart).filter(Boolean);return{found:res.filter(x=>!x.miss),missed:res.filter(x=>x.miss).map(x=>x.raw)};
 }
+
+/* ================= food search (your foods + built-in database + Open Food Facts products) ================= */
+function offMap(p){const n=p.nutriments||{},sg=+p.serving_quantity||0;
+  const val=k=>{if(n[k+'_serving']!=null&&sg)return+n[k+'_serving'];if(n[k+'_100g']!=null)return sg?+n[k+'_100g']*sg/100:+n[k+'_100g'];return null};
+  const kcal=val('energy-kcal');if(kcal==null)return null;
+  return{name:String(p.product_name||'').slice(0,80),brand:String(p.brands||'').split(',')[0].trim().slice(0,60),sd:String(p.serving_size||(sg?sg+' g':'100 g')).slice(0,40),sg:sg||100,
+    k:r1(kcal),p:r1(val('proteins')||0),c:r1(val('carbohydrates')||0),f:r1(val('fat')||0),bc:String(p.code||'')}}
+function localSearch(q){
+  const qw=q.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w)).map(sing);if(!qw.length)return{mine:[],common:[]};
+  const hit=(text)=>{const ws=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean).map(sing);let sc=0;
+    for(const w of qw){const i=ws.findIndex(x=>x===w),j=i<0?ws.findIndex(x=>x.startsWith(w)):i;if(j<0)return 0;sc+=i>=0?3:2;if(j===0)sc+=1}return sc-ws.length*.05};
+  const mine=S.lib.map(f=>({f,sc:hit(f.name+' '+(f.brand||''))})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>({...x.f,src:'mine'}));
+  const seen=new Set(),common=[];
+  lookupIndex().map(o=>({o,sc:Math.max(hit(o.al),hit(o.n))})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).forEach(({o})=>{if(seen.has(o.n)||common.length>=8)return;seen.add(o.n);
+    common.push({name:o.n,sd:o.sv,sg:r0(o.g)||'',k:r1(o.k),p:r1(o.p),c:r1(o.c),f:r1(o.f),src:o.fd?'db':'gen'})});
+  return{mine,common};
+}
+let fsT,fsSeq=0;
+function renderSearch(q,web){const el=$('#fResults');const{mine,common}=localSearch(q);S._fs={mine,common,web:web||[]};
+  const row=(f,i,grp)=>`<button type="button" class="fsr" data-fs="${grp}:${i}"><span><b>${esc(f.name)}</b>${f.brand?` <span class="tiny mute">${esc(f.brand)}</span>`:''}<br><span class="tiny mute">${esc(f.sd||'1 serving')}${f.sg&&!/\d\s*g\b/.test(f.sd||'')?` · ${r0(f.sg)} g`:''}</span></span><span class="num"><b>${r0(f.k)}</b> <span class="tiny mute">kcal</span></span></button>`;
+  const sec=(t,list,grp)=>list.length?`<div class="fsh">${t}</div>${list.map((f,i)=>row(f,i,grp)).join('')}`:'';
+  const loading=web===null?'<div class="fsh">Branded products</div><p class="tiny mute" style="padding:6px 12px">Searching store products…</p>':'';
+  el.innerHTML=sec('Your foods',mine,'mine')+sec('Common foods',common,'common')+(web&&web.length?sec('Branded products',web,'web'):loading)+
+    (!mine.length&&!common.length&&web&&!web.length?`<p class="small mute" style="padding:10px 12px">No matches for “${esc(q)}”. Try fewer words, scan the barcode, or type the macros below.</p>`:'');
+  el.hidden=!el.innerHTML;
+}
+$('#fSearch').addEventListener('input',()=>{const q=$('#fSearch').value.trim();clearTimeout(fsT);if(q.length<2){$('#fResults').hidden=true;return}
+  renderSearch(q,null);const my=++fsSeq;
+  fsT=setTimeout(async()=>{let web=[];try{const r=await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=code,product_name,brands,serving_size,serving_quantity,nutriments`);
+    if(r.ok){const j=await r.json();const seen=new Set();web=(j.products||[]).map(offMap).filter(x=>x&&x.name&&!seen.has(x.name+x.brand)&&seen.add(x.name+x.brand)).slice(0,8)}}catch(e){}
+    if(my===fsSeq&&$('#fSearch').value.trim()===q)renderSearch(q,web)},700)});
+$('#fSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const b=$('#fResults .fsr');if(b)b.click()}});
+$('#fResults').addEventListener('click',e=>{const b=e.target.closest('[data-fs]');if(!b)return;const[g,i]=b.dataset.fs.split(':'),f=S._fs[g][+i];if(!f)return;
+  const food={...f};delete food.src;if(g!=='mine')delete food.id;
+  openSheet({mode:'food',food,date:S.date,title:f.name,note:g==='web'?`From the Open Food Facts product database${f.brand?` (${f.brand})`:''}. Check against the label, then enter how much you ate.`:g==='mine'?'From your saved foods. Enter how much you ate.':`Typical values for ${f.sd||'1 serving'}${f.sg?` (${r0(f.sg)} g)`:''}. Enter how much you ate in grams, ounces or servings.`});
+  $('#fResults').hidden=true;$('#fSearch').value=''});
+document.addEventListener('click',e=>{if(!e.target.closest('#fSearchWrap'))$('#fResults')&&($('#fResults').hidden=true)});
 
 async function sayAte(){
   const text=$('#eoSay').value.trim(),msg=$('#eoMsg');if(!text){msg.textContent='Tell ANVIL what you ate, like “12-count grilled nuggets from Chick-fil-A”.';return}
