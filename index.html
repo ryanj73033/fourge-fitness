@@ -358,6 +358,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 .install{border-color:#23406f;background:linear-gradient(135deg,#0f2550,#0b1220 70%)}
 #goalCard{scroll-margin-top:96px}
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.gchips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
+.eoItems{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.eoItems li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0;font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -559,8 +560,9 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
   <div class="grid2">
     <div class="card" style="display:grid;gap:12px;align-content:start" id="eoCard">
       <h3>What did you eat?</h3>
-      <p class="small mute">Say it like you’d tell a friend. ANVIL finds the macros and logs it.</p>
-      <textarea id="eoSay" rows="2" placeholder="e.g. 12-count grilled nuggets from Chick-fil-A with buffalo sauce"></textarea>
+      <p class="small mute">Say it like you’d tell a friend: “2 slices of pepperoni pizza and a Coke”, “8 oz steak with a baked potato”, “12-count nuggets from Chick-fil-A”. ANVIL finds the macros and logs it.</p>
+      <textarea id="eoSay" rows="2" placeholder="e.g. a cheeseburger, medium fries and a Diet Coke"></textarea>
+      <p class="small" id="eoPrev" aria-live="polite" style="min-height:1.2em;margin-top:-4px"></p>
       <div class="row"><label style="flex:1;min-width:140px">Meal<select id="eoMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label>
         <button type="button" class="go" id="eoFind" style="align-self:end">Find macros & log</button></div>
       <p class="note" id="eoMsg" aria-live="polite"></p>
@@ -2321,6 +2323,96 @@ function matchOrder(text){
   return best&&best.sc>=.75?best.o:null;
 }
 S.eoLast=null;
+/* ================= describe-what-you-ate lookup (works offline, no AI needed) =================
+   Typical restaurant / home portions. Values are per serving; g = grams per serving when weight-based. */
+const GEN=[
+// fast food & restaurant
+['Cheeseburger','cheeseburger','1 burger',0,300,15,33,13],['Hamburger','hamburger','1 burger',0,250,12,31,9],['Double cheeseburger','double cheeseburger|double burger','1 burger',0,450,25,34,24],
+['Burger','burger|bacon cheeseburger|smash burger','1 restaurant burger',0,650,35,42,38],['Turkey burger','turkey burger','1 burger',0,500,30,38,24],['Veggie burger','veggie burger|beyond burger|impossible burger','1 burger',0,480,20,45,24],
+['French fries','fries|french fries','medium order',117,370,4,48,17,1],['Sweet potato fries','sweet potato fries','order',113,360,3,45,18,1],['Onion rings','onion rings','order',120,480,6,52,27,1],
+['Chicken nuggets','nugget|nuggets|chicken nuggets','piece',16,48,2.5,3,3,0,1],['Grilled nuggets','grilled nugget|grilled nuggets','piece',14,16,3,0.3,0.4,0,1],
+['Chicken tenders','tender|tenders|chicken strips|chicken fingers|strips','piece',45,120,9,7,6,0,1],
+['Fried chicken sandwich','chicken sandwich|fried chicken sandwich|spicy chicken sandwich','1 sandwich',0,450,28,45,18],['Grilled chicken sandwich','grilled chicken sandwich','1 sandwich',0,380,30,40,10],
+['Fried chicken','fried chicken|chicken thigh fried|drumstick','piece',0,280,20,9,18,0,1],['Rotisserie chicken','rotisserie chicken','quarter chicken',150,330,40,0,19],
+['Chicken wings','wing|wings|buffalo wings|chicken wings','wing',32,90,7,0.5,6.5,0,1],['Boneless wings','boneless wing|boneless wings','piece',28,75,4,5,4.5,0,1],
+['Pizza slice','pizza|cheese pizza','slice (large pie)',107,285,12,36,10,0,1],['Pepperoni pizza slice','pepperoni pizza|pepperoni','slice (large pie)',110,310,13,35,13,0,1],
+['Burrito','burrito|chicken burrito|steak burrito','1 restaurant burrito',0,950,48,105,34],['Burrito bowl','burrito bowl|bowl|chicken bowl','1 bowl',0,700,45,70,25],
+['Taco','taco|tacos|street taco','taco',0,190,10,16,9,0,1],['Fish taco','fish taco|fish tacos','taco',0,230,12,20,11,0,1],['Quesadilla','quesadilla','1 quesadilla',0,750,40,50,40],
+['Nachos','nachos','plate',0,900,25,80,50],['Chips & salsa','chips and salsa|tortilla chips','basket',0,500,6,60,25],['Guacamole','guac|guacamole','side (4 tbsp)',60,100,1,5,9],
+['Enchiladas','enchilada|enchiladas','enchilada',0,300,15,20,17,0,1],['Pad thai','pad thai','restaurant plate',0,900,35,110,32],['Fried rice','fried rice','plate',0,750,20,100,28],
+['Chicken fried rice','chicken fried rice','plate',0,800,32,100,28],['Orange chicken','orange chicken|general tso|sesame chicken','entree serving',160,490,25,51,23],['Lo mein','lo mein|chow mein','plate',0,800,25,110,28],
+['Teriyaki chicken','teriyaki chicken','entree serving',170,300,36,8,13],['Beef and broccoli','beef and broccoli|beef broccoli','entree serving',150,150,9,13,7],
+['Sushi roll','sushi roll|roll|california roll|spicy tuna roll','roll (8 pc)',0,255,9,38,7,0,1],['Sushi (nigiri)','nigiri|sushi piece','piece',0,60,4,8,1,0,1],
+['Poke bowl','poke bowl|poke','1 bowl',0,650,35,75,20],['Ramen','ramen','restaurant bowl',0,650,25,80,25],['Instant ramen','instant ramen|cup noodles','pack',0,380,8,52,14],['Pho','pho','bowl',0,450,30,60,8],
+['Spaghetti & meatballs','spaghetti and meatballs|spaghetti meatballs|spaghetti','plate',0,900,40,110,30],['Chicken alfredo','alfredo|chicken alfredo|fettuccine alfredo','plate',0,1200,55,90,65],
+['Lasagna','lasagna','piece',0,450,25,35,22,0,1],['Mac & cheese','mac and cheese|mac n cheese|macaroni','cup',0,350,14,40,15],
+['Chicken tikka masala','tikka masala|butter chicken|chicken curry|curry','plate with rice',0,900,40,90,40],['Gyro','gyro|shawarma','1 wrap',0,600,25,50,32],['Falafel','falafel','piece',17,57,2.3,5.4,3,0,1],
+['Fish & chips','fish and chips','plate',0,1000,40,90,55],['Fried fish','fried fish','fillet',0,400,25,20,24,0,1],
+['Caesar salad with chicken','chicken caesar|chicken caesar salad|caesar with chicken','salad',0,550,40,15,37],['Caesar salad','caesar|caesar salad','salad',0,350,8,15,28],
+['Grilled chicken salad','grilled chicken salad|chicken salad','salad',0,400,40,15,20],['Side salad','side salad|garden salad|salad','side',0,80,2,8,4],['Cobb salad','cobb','salad',0,700,45,15,50],
+['Big Mac','big mac','burger',0,590,25,46,34],['Whopper','whopper','burger',0,660,28,49,40],['Quarter Pounder with cheese','quarter pounder','burger',0,520,30,42,26],['McChicken','mcchicken','sandwich',0,400,14,39,21],
+['Protein shake','protein shake|whey shake','1 scoop shake',0,120,24,3,1.5],['Miso soup','miso soup|miso','bowl',0,40,3,5,1],['Edamame','edamame appetizer','side',0,190,17,14,8],['Spring roll','spring roll|egg roll','roll',0,200,6,20,10,0,1],['Dumplings','dumpling|dumplings|potstickers','piece',0,60,3,7,2,0,1],
+['Hot dog','hot dog|hotdog','hot dog',0,290,11,24,17,0,1],['Sub (6-inch turkey)','sub|subway|turkey sub|6 inch|six inch','6-inch sub',0,280,18,46,3.5],['Footlong sub','footlong','footlong',0,560,36,92,7],
+['Italian sub','italian sub|italian bmt|italian hoagie','6-inch sub',0,450,22,46,20],['Chicken wrap','wrap|chicken wrap','wrap',0,500,35,45,18],
+['Turkey sandwich','turkey sandwich|sandwich','sandwich',0,350,25,35,10],['PB&J','pbj|pb&j|peanut butter and jelly|peanut butter jelly','sandwich',0,380,13,45,17],['Grilled cheese','grilled cheese','sandwich',0,440,17,35,26],
+['BLT','blt','sandwich',0,450,15,30,30],['Tuna sandwich','tuna sandwich|tuna melt','sandwich',0,450,22,35,25],['Pulled pork sandwich','pulled pork','sandwich',0,500,30,45,20],
+['Philly cheesesteak','cheesesteak|philly','sandwich',0,750,40,60,38],['Ribs','ribs|half rack','half rack',0,700,50,15,48],['Pork chop','pork chop','chop (6 oz)',170,290,40,0,13,0,1],
+['Meatloaf','meatloaf','slice',0,250,17,9,16,0,1],['Chili','chili','bowl',0,300,20,25,12],['Chicken noodle soup','chicken soup|chicken noodle soup|soup','bowl',0,150,10,15,4],
+['Steak','steak|sirloin|ribeye|filet','8 oz steak',227,470,68,0,20],['Mashed potatoes','mashed potatoes','cup',0,240,4,35,9],['Baked potato','baked potato','potato',173,160,4,37,0.2,0,1],
+// breakfast & bakery
+['Breakfast sandwich','breakfast sandwich|sausage egg and cheese|bacon egg and cheese|egg sandwich','sandwich',0,480,20,30,30],['Egg McMuffin-style','mcmuffin|english muffin sandwich','sandwich',0,310,17,30,13],
+['Bagel','bagel','bagel',105,280,11,55,1.5,0,1],['Bagel with cream cheese','bagel with cream cheese|bagel and cream cheese','bagel',0,400,12,60,12,0,1],
+['Pancakes','pancake|pancakes','pancake',40,90,2.5,11,4,0,1],['Waffle','waffle','waffle',0,220,6,25,11,0,1],['French toast','french toast','slice',0,150,5,17,7,0,1],
+['Bacon','bacon','slice',8,43,3,0.1,3.3,0,1],['Sausage link','sausage|sausage link','link',25,85,5,0.5,7,0,1],['Sausage patty','sausage patty','patty',40,190,9,1,17,0,1],
+['Hash browns','hash brown|hash browns','serving',0,150,1.5,15,9,0,1],['Oatmeal','oatmeal|porridge','cup cooked',234,160,6,27,3],['Cereal with milk','cereal','bowl with milk',0,250,8,45,4],
+['Donut','donut|doughnut','donut',0,260,3,31,14,0,1],['Muffin','muffin','bakery muffin',0,430,6,60,18,0,1],['Croissant','croissant','croissant',57,230,5,26,12,0,1],
+['Egg bites','egg bites','2 bites',0,300,19,9,20],['Breakfast burrito','breakfast burrito','burrito',0,650,30,50,35,0,1],['Omelette','omelette|omelet','3-egg omelette',0,450,30,5,34],
+['Scrambled eggs','scrambled eggs','2 eggs',0,200,13,2,15],['Peanut butter toast','peanut butter toast|pb toast','slice',0,190,7,16,11,0,1],['Avocado toast','avocado toast','slice',0,250,7,25,15,0,1],
+// snacks, sweets & drinks
+['Protein bar','protein bar|quest bar','bar',60,210,20,22,7,0,1],['Granola bar','granola bar','bar',0,120,2,20,4,0,1],['Chips','chips|bag of chips|potato chips','small bag (1 oz)',28,150,2,15,10,0,1],
+['Cookie','cookie','large cookie',0,220,2,30,10,0,1],['Brownie','brownie','brownie',0,240,3,36,10,0,1],['Ice cream','ice cream','cup',132,275,5,32,15],['Milkshake','milkshake|shake','medium shake',0,700,15,100,25,1],
+['Soft pretzel','pretzel','pretzel',0,480,12,99,4,0,1],['Popcorn','popcorn','3 cups',24,110,3,22,1],['Trail mix','trail mix','¼ cup',38,175,5,17,11],['String cheese','string cheese','stick',28,80,7,1,6,0,1],
+['Smoothie','smoothie','16 oz',0,300,5,65,2,1],['Protein smoothie','protein smoothie','16 oz',0,350,25,50,5,1],['Latte','latte','16 oz (2% milk)',0,190,13,19,7,1],
+['Frappuccino','frappuccino|frappe','16 oz',0,380,5,55,15,1],['Iced coffee','iced coffee|cold brew|black coffee|coffee','16 oz black',0,5,0,0,0,1],['Soda','soda|coke|pepsi|sprite','12 oz can',0,150,0,39,0,1],
+['Diet soda','diet soda|diet coke|coke zero|zero sugar','12 oz can',0,0,0,0,0,1],['Sweet tea','sweet tea','16 oz',0,180,0,45,0,1],['Orange juice','orange juice|oj','cup',248,110,2,26,0.5,1],
+['Sports drink','gatorade|powerade|sports drink','20 oz bottle',0,140,0,36,0,1],['Energy drink','energy drink|red bull|monster','can',0,110,0,28,0,1],['Beer','beer','12 oz',0,150,1.6,13,0,1],['Light beer','light beer','12 oz',0,100,0.9,5,0,1],['Wine','wine','glass (5 oz)',0,125,0,4,0,1],
+['Asparagus','asparagus','side',100,20,2.2,3.9,0.1],['Corn','corn|corn on the cob','ear',100,90,3.3,19,1.4,0,1],['Peas','peas','½ cup',80,65,4.3,11,0.3],['Mixed vegetables','veggies|vegetables|mixed vegetables','cup',150,80,4,15,0.5],['Fruit cup','fruit|fruit cup','cup',150,80,1,20,0.3],['Cottage cheese','cottage cheese','cup',226,180,24,8,5],['Greek yogurt','greek yogurt|yogurt','container',170,100,17,6,0.7,0,1],
+['Butter','butter','tbsp',14,100,0,0,11,0,1],['Ranch','ranch','2 tbsp',30,130,0.5,2,13,0,1],['Mayo','mayo|mayonnaise','tbsp',14,95,0,0,10,0,1]];
+// columns: name, aliases, serving label, grams/serving, kcal, P, C, F, sized(small/large applies), countable(number = how many)
+const SIZE={small:.7,kids:.6,regular:1,medium:1,large:1.35,'extra large':1.6,xl:1.6,double:2,triple:3};
+const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,dozen:12,couple:2,few:3,half:.5,some:1};
+function lookupIndex(){if(S._lix)return S._lix;const out=[];
+  GEN.forEach(([n,a,sv,g,k,p,c,f,sized,count])=>a.split('|').forEach(al=>out.push({al,n,sv,g,k,p,c,f,sized:!!sized,count:!!count})));
+  FD.forEach(x=>{const u=x[10],g=u?u[0]:(x[8]==='Proteins'?113:100),lab=u?u[1].replace('#',''):(x[8]==='Proteins'?'4 oz cooked':'100 g');
+    [x[2],x[1].toLowerCase().replace(/\s*\(.*?\)/g,'').split(',')[0]].map(a=>a.replace(/[^a-z0-9 ]/g,' ').trim()).forEach(al=>out.push({al,n:x[1],sv:lab,g,k:x[3]*g/100,p:x[4]*g/100,c:x[5]*g/100,f:x[6]*g/100,count:!!u,fd:1}))});
+  out.forEach(o=>{o.w=o.al.replace(/&/g,' ').split(/\s+/).filter(w=>w&&!STOPW.has(w))});return S._lix=out}
+const STOPW=new Set(['and','with','the','my','some','a','an','of','i','had','ate','for','on','in','side']);
+const sing=w=>w.replace(/(ies)$/,'y').replace(/(oes|ches|shes)$/,m=>m.slice(0,-2)).replace(/([^s])s$/,'$1');
+function parsePart(raw){
+  let t=' '+raw.toLowerCase().replace(/[^a-z0-9.½¼ &-]+/g,' ').replace(/-/g,' ').replace(/\s+/g,' ')+' ';
+  t=t.replace(/ (i had|i ate|had|ate|for (breakfast|lunch|dinner)|from [a-z' ]+$| at [a-z' ]+$|of) /g,' ');
+  let qty=1,m;
+  if(m=t.match(/ (\d+(\.\d+)?|½|¼) ?(count|ct|piece|pieces|pc|pcs) /)){qty=m[1]==='½'?.5:m[1]==='¼'?.25:+m[1];t=t.replace(m[0],' ')}
+  let wt=0;if(m=t.match(/ (\d+(\.\d+)?) ?(oz|ounce|ounces|g|gram|grams|lb|lbs|pound|pounds) /)){const v=+m[1],u=m[3];wt=u.startsWith('o')?v*28.35:u.startsWith('g')?v:v*453.6;t=t.replace(m[0],' ')}
+  if(!wt&&(m=t.match(/ (\d+(\.\d+)?|½|¼) /))){qty*=m[1]==='½'?.5:m[1]==='¼'?.25:+m[1];t=t.replace(m[0],' ')}
+  else if(!wt){for(const[w,v]of Object.entries(NUMW)){const r=new RegExp(' '+w+' ');if(r.test(t)){qty*=v;t=t.replace(r,' ');break}}}
+  let size=1,sizeW='';for(const[w,v]of Object.entries(SIZE)){const r=new RegExp(' '+w+' ');if(!r.test(t))continue;if(w==='double'&&/ double (cheese)?burger /.test(t))continue;size=v;sizeW=w;t=t.replace(r,' ');break}
+  const words=t.trim().split(' ').filter(w=>w&&!STOPW.has(w)).map(sing);if(!words.length)return null;
+  let best=null;lookupIndex().forEach(o=>{const ow=o.w.map(sing);if(!ow.every(w=>words.includes(w)))return;const sc=ow.length*10+(o.fd?0:1)+o.al.length/100;if(!best||sc>best.sc)best={...o,sc}});
+  if(!best)return{raw:raw.trim(),miss:true};
+  let mult=qty;if(wt&&best.g)mult=wt/best.g;else if(wt)mult=wt/100;
+  if(best.sized)mult*=size;else if(size!==1&&!best.count)mult*=size;
+  const label=wt?`${r0(wt)} g`:best.sized&&sizeW?`${qty!==1?r1(qty)+' × ':''}${sizeW} (${best.sv.replace(/^medium /,'')})`:best.count?`${r1(qty)} × ${best.sv}`:`${r1(mult)} × ${best.sv}`;
+  return{food:best.n,label,g:r0(best.g*mult)||0,k:r0(best.k*mult),p:r1(best.p*mult),c:r1(best.c*mult),f:r1(best.f*mult),raw:raw.trim()};
+}
+function describeLookup(text){
+  let tx=' '+String(text).toLowerCase().replace(/[’']/g,'')+' ';
+  // keep dish names that contain "and" / "with" together (mac and cheese, bagel with cream cheese, ...)
+  GEN.forEach(g=>g[1].split('|').forEach(al=>{if(/ (and|with) |&/.test(al)&&tx.includes(' '+al+' '))tx=tx.split(' '+al+' ').join(' '+al.replace(/ (and|with) | ?& ?/g,' ~ ')+' ')}));
+  const parts=tx.replace(/\b(with a side of|along with|plus|and|with|&|\+)\b/gi,',').split(/[,;\n]+/).map(s=>s.replace(/~/g,'').trim()).filter(s=>s&&!/^(a|an|some|the)$/i.test(s));
+  const res=parts.map(parsePart).filter(Boolean);return{found:res.filter(x=>!x.miss),missed:res.filter(x=>x.miss).map(x=>x.raw)};
+}
+
 async function sayAte(){
   const text=$('#eoSay').value.trim(),msg=$('#eoMsg');if(!text){msg.textContent='Tell ANVIL what you ate, like “12-count grilled nuggets from Chick-fil-A”.';return}
   const btn=$('#eoFind');btn.disabled=true;
@@ -2328,17 +2420,25 @@ async function sayAte(){
     let entry=null,src='';
     const m=/ and | plus |, /i.test(text)?null:matchOrder(text);
     if(m){entry={name:`${m.ch}: ${m.n}`,k:m.k,p:m.p,c:m.c,f:m.f};src=`Matched ${m.ch}’s published nutrition.`}
+    else{const L=describeLookup(text);
+      if(L.found.length&&(!L.missed.length||!S.sample)){const s=sum(L.found);
+        entry={name:L.found.map(x=>x.food).join(', ').slice(0,70),k:r0(s.k),p:r1(s.p),c:r1(s.c),f:r1(s.f),items:L.found.map(x=>({food:x.food,g:x.g,k:x.k,p:x.p,c:x.c,f:x.f,label:x.label}))};
+        src=L.missed.length?`Couldn’t find: ${L.missed.join(', ')}. Tap Adjust numbers to add it.`:'From ANVIL’s food database using typical portions. Tap Adjust numbers if yours was bigger or smaller.'}}
+    if(entry){}
     else if(S.sample){msg.textContent='Finding the macros…';const r=await estimateMeal({desc:text});const s=sum(r.items);
       entry={name:r.name,k:r0(s.k),p:r1(s.p),c:r1(s.c),f:r1(s.f),items:r.items};src=r.note?`Estimated. Check: ${r.note}`:'Estimated from typical portions.'}
     else{msg.textContent='Couldn’t match that to a menu item. Try the chain name and item (for example “Chipotle chicken bowl”), or enter the numbers below.';return}
     const id=await logEntry(today(),{meal:$('#eoMeal').value,name:entry.name,g:0,k:entry.k,p:entry.p,c:entry.c,f:entry.f});
-    S.eoLast={id,entry};$('#eoSay').value='';msg.textContent='';
-    $('#eoResult').innerHTML=`<div class="order" style="border-color:var(--ok)"><div class="row"><span class="tag okk">✓ Logged to ${esc($('#eoMeal').value)}</span></div><h4>${esc(entry.name)}</h4><div>${macroLine(entry)}</div>${entry.items&&entry.items.length>1?`<p class="small mute">${entry.items.map(x=>esc(x.food)).join(' · ')}</p>`:''}<p class="tiny mute">${esc(src)}</p>
+    S.eoLast={id,entry};$('#eoSay').value='';msg.textContent='';$('#eoPrev').textContent='';
+    $('#eoResult').innerHTML=`<div class="order" style="border-color:var(--ok)"><div class="row"><span class="tag okk">✓ Logged to ${esc($('#eoMeal').value)}</span></div><h4>${esc(entry.name)}</h4><div>${macroLine(entry)}</div>${entry.items&&entry.items.length?`<ul class="eoItems">${entry.items.map(x=>`<li><span>${esc(x.food)}${x.label?` <span class="tiny mute">${esc(x.label)}</span>`:''}</span><b class="num">${r0(x.k)}</b></li>`).join('')}</ul>`:''}<p class="tiny mute">${esc(src)}</p>
       <div class="row"><button type="button" id="eoEdit">Adjust numbers</button><button type="button" class="ghost" id="eoUndo">Undo</button></div></div>`;
     toast(`Logged ${entry.name}`);renderEat();
   }catch(e){msg.textContent=aiMsg(e)}finally{btn.disabled=false}
 }
 $('#eoFind').onclick=sayAte;
+let eoPrevT;$('#eoSay').addEventListener('input',()=>{clearTimeout(eoPrevT);eoPrevT=setTimeout(()=>{const t=$('#eoSay').value.trim(),el=$('#eoPrev');if(!el)return;if(t.length<3){el.textContent='';return}
+  const m=/ and | plus |, | with /i.test(t)?null:matchOrder(t);if(m){el.innerHTML=`Found: <b>${esc(m.ch)} ${esc(m.n)}</b> · ${m.k} kcal`;return}
+  const L=describeLookup(t);el.innerHTML=L.found.length?`Found: ${L.found.map(x=>`<b>${esc(x.food)}</b>`).join(' + ')} · ${r0(sum(L.found).k)} kcal${L.missed.length?` · <span style="color:var(--f)">not sure about “${esc(L.missed.join('”, “'))}”</span>`:''}`:'';},250)});
 {const h=new Date().getHours();$('#eoMeal').value=h<10?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snacks'}
 $('#eoSay').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sayAte()}});
 $('#eoResult').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!S.eoLast)return;const d=today(),day=await getDay(d);
