@@ -1209,7 +1209,7 @@ function renderCoach(){
     :`<div class="msg ai">I'm your FORGE coach. I can see your goal (${esc(PHASE[String(S.profile.goal)]||'custom')}), today's targets and what you've logged. Ask me about training, nutrition, recovery or a plateau.</div>`;
   $('#starters').innerHTML=S.chat.length?'':STARTERS.map(s=>`<button type="button" class="chip" data-st="${esc(s)}">${esc(s)}</button>`).join('');
   $('#chatSend').disabled=!S.sample;$('#chatIn').disabled=!S.sample;
-  if(!S.sample)$('#coachNote').textContent='Coach needs Claude access in this view. Open FORGE inside the Claude app or claude.ai to chat.';
+  if(!S.sample)$('#coachNote').textContent=window.claude?'Coach needs Claude access in this view. Open FORGE inside the Claude app or claude.ai to chat.':'Coach isn’t switched on in this version yet. Everything else works and saves on this device.';
   box.scrollTop=box.scrollHeight;
 }
 async function coachContext(){
@@ -1623,7 +1623,7 @@ $('#scanBc').onclick=async()=>{const file=await pickImage();if(!file)return;toas
 };
 $('#scanLabel').onclick=async()=>{if(needVision())return;const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
   try{const r=await readLabel(file);openSheet(r?{mode:'food',food:r,title:'Check & save',note:'Read from the label. Check the numbers before saving.'}:{mode:'food',food:{},title:'No label found',note:'Couldn’t find a nutrition label. Try again straight-on, or type the values.'})}catch(e){toast(aiMsg(e))}};
-function needVision(msgEl){if(S.vision)return false;const m='Photo logging uses Claude. Open FORGE inside the Claude app or at claude.ai (signed in) to snap meals.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
+function needVision(msgEl){if(S.vision)return false;const m=window.claude?'Photo logging uses Claude. Open FORGE inside the Claude app or at claude.ai (signed in) to snap meals.':'Photo logging isn’t switched on in this version yet. Log the meal with Search or Scan barcode for now.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
 async function snapFlow(opts,msgEl){if(needVision(msgEl))return;const file=await pickImage();if(!file)return;if(msgEl)msgEl.textContent='Claude is estimating your meal…';else toast('Claude is estimating your meal…');
   try{const r=await estimateMeal({file,...opts});if(msgEl)msgEl.textContent='';openSheet({mode:'meal',title:r.name,name:(opts.place?opts.place+': ':'')+r.name,items:r.items,note:r.note,date:opts.date})}
   catch(e){const m=e&&e.message==='nofood'?'No food found in that photo. Try again with the whole plate in frame.':aiMsg(e);if(msgEl)msgEl.textContent=m;else toast(m)}}
