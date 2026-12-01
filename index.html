@@ -356,6 +356,8 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 .celeBox span:last-child{color:#cfe2ff;font-size:15px}
 @media(prefers-reduced-motion:no-preference){.celeBox{animation:pop .5s cubic-bezier(.2,1.4,.3,1) both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
 .install{border-color:#23406f;background:linear-gradient(135deg,#0f2550,#0b1220 70%)}
+#goalCard{scroll-margin-top:96px}
+.gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.gchips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -657,8 +659,10 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
 <!-- ============ PROFILE ============ -->
 <section class="view" id="v-profile">
   <div class="grid2">
-    <div class="card">
-      <h2>Your goals</h2>
+    <div class="card" id="goalCard">
+      <div id="goalSum" hidden></div>
+      <div id="goalEdit">
+      <div class="row"><h2>Your goals</h2><button type="button" class="ghost sp" id="gCancel" hidden>Cancel</button></div>
       <form id="gForm" style="display:grid;gap:12px;margin-top:14px">
         <div class="f2">
           <label>Units<select id="gUnits"><option value="imp">lb · ft/in</option><option value="met">kg · cm</option></select></label>
@@ -709,6 +713,7 @@ nav a[aria-current]{box-shadow:0 6px 20px -8px #2f7bff}
         </div>
         <div class="row"><button class="go" type="submit">Save goals</button><span class="small mute" id="gMsg" aria-live="polite"></span></div>
       </form>
+      </div>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
       <div class="card">
@@ -1642,7 +1647,19 @@ function drawChart(svg){const c=charts.get(svg);if(!c)return;if(c.trend)return d
 const ro=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));ro.observe($('#progChart'));ro.observe($('#trendChart'));
 
 /* ================= PROFILE ================= */
-function renderProfile(){backupNudge();
+function renderGoalSum(){const p=S.profile,editing=!p.set||S.editGoals;$('#goalSum').hidden=editing;$('#goalEdit').hidden=!editing;$('#gCancel').hidden=!p.set;
+  if(editing)return;const imp=p.units==='imp',ht=imp?`${Math.floor(p.hCm/2.54/12)}′${r0(p.hCm/2.54%12)}″`:`${r0(p.hCm)} cm`,wt=imp?`${r0(p.wKg*2.20462)} lb`:`${r1(p.wKg)} kg`;
+  const act={1.2:'Mostly sitting',1.375:'Light activity',1.55:'Moderate activity',1.725:'Very active',1.9:'Athlete'}[p.act]||'Active';
+  const prot={std:'Standard protein',high:'Higher protein',vhigh:'Max protein'}[p.prot||'std'],dn=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const goal=($('#gGoal').querySelector(`option[value="${p.goal}"]`)||{}).textContent||'Custom';
+  $('#goalSum').innerHTML=`<div class="row"><div><span class="tiny mute" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:800">Your goal</span><h2 style="margin-top:4px">${esc(goal.split('—')[0].trim())}</h2></div>
+    <span class="tag okk sp">✓ Set</span></div>
+    <div class="gchips">${[p.sex==='m'?'Male':'Female',`${p.age} yrs`,ht,wt,act,prot,(p.trainDays||[]).length?`Trains ${(p.trainDays||[]).map(i=>dn[i]).join(', ')}`:'No training days set'].map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    <p class="small mute" style="margin-top:12px">Your daily targets are set from this. Weigh-ins on Today keep your weight up to date automatically.</p>
+    <div class="row" style="margin-top:14px"><button type="button" class="go" id="gEdit">Change my info or goal</button></div>`;
+  $('#gEdit').onclick=()=>{S.editGoals=true;renderGoalSum();$('#goalCard').scrollIntoView({behavior:'smooth',block:'start'})}}
+$('#gCancel').onclick=()=>{S.editGoals=false;renderProfile()};
+function renderProfile(){backupNudge();setTimeout(renderGoalSum,0);
   const p=S.profile,imp=p.units==='imp';
   $('#gUnits').value=p.units;$('#gSex').value=p.sex;$('#gAge').value=p.age;
   $('#gW').value=imp?r1(p.wKg*LB):r1(p.wKg);$('#gWLbl').textContent=`Weight (${imp?'lb':'kg'})`;$('#bwLbl').textContent=`Weight (${imp?'lb':'kg'})`;
@@ -1678,7 +1695,7 @@ $('#gDays').addEventListener('click',e=>{const b=e.target.closest('[data-dw]');i
 $('#gForm').addEventListener('input',e=>{if(e.target.id==='gUnits'){S.profile=readForm();renderProfile();return}if(e.target.id==='gCustom')$('#customT').hidden=!e.target.checked;
   const keep=S.profile;S.profile=readForm();renderTargets();S.profile=keep});
 $('#gForm').addEventListener('submit',e=>{e.preventDefault();S.profile={...readForm(),set:true};S._avoid=avoidTerms();store.putProfile(S.profile);renderTargets();
-  $('#gMsg').textContent='Saved.';toast('Goals saved — rebuild your week to apply them')});
+  $('#gMsg').textContent='';S.editGoals=false;renderGoalSum();$('#goalCard').scrollIntoView({behavior:'smooth',block:'start'});toast('Goals saved — rebuild your week to apply them')});
 function renderBw(){const p=S.profile,imp=p.units==='imp',f=v=>r1(imp?v*LB:v),list=[...(p.bw||[])].sort((a,b)=>a.d.localeCompare(b.d));
   $('#bwList').innerHTML=list.slice(-6).reverse().map(x=>`<li><span class="nm">${esc(nice(x.d))}</span><b class="num" style="font-size:18px">${f(x.kg)} ${imp?'lb':'kg'}</b><button class="x" type="button" data-delbw="${esc(x.d)}" aria-label="Remove entry">×</button></li>`).join('')}
 $('#bwForm').addEventListener('submit',e=>{e.preventDefault();const p=S.profile,v=+$('#bwVal').value,d=$('#bwDate').value;if(!(v>0)||!d)return;
