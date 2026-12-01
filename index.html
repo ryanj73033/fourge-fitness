@@ -279,6 +279,23 @@ body.resting .fab{display:none}
 nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{display:none}nav a{padding:9px 10px;font-size:14px}nav a svg{display:none}}
 .plates{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .plate{display:grid;place-items:center;border-radius:6px;color:#fff;font-weight:800;font-size:12px;min-width:30px}
+.scanWrap{position:fixed;inset:0;z-index:90;background:#000;display:grid}.scanWrap[hidden]{display:none}
+.scanWrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanFrame{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.scanFrame i{width:min(80vw,360px);height:min(36vw,170px);border:3px solid var(--acc);border-radius:18px;box-shadow:0 0 0 100vmax #0008}
+@media(prefers-reduced-motion:no-preference){.scanFrame i{animation:scanp 1.6s ease-in-out infinite}@keyframes scanp{50%{border-color:#fff}}}
+.scanUi{position:absolute;left:0;right:0;bottom:0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));color:#fff;text-align:center;display:grid;gap:12px}
+.scanUi button{background:#ffffff22;border-color:#ffffff33;color:#fff}
+.band h2{color:var(--barInk);font-size:clamp(30px,4.6vw,46px);font-weight:300;font-stretch:112%}
+.band .mute,.band .note{color:#b9bab6}.band .small.mute{color:#b9bab6}
+.band button:not(.go){background:#ffffff14;border-color:#ffffff26;color:var(--barInk)}
+.band button.dark{background:var(--barInk);color:var(--bar)}
+.band .seg{background:#ffffff14}.band .seg button{background:none;border:0;color:var(--barInk)}.band .seg button[aria-pressed=true]{background:var(--barInk);color:var(--bar)}
+.band .track{background:#ffffff1f}.band .stat{background:#ffffff10}.band .stat .mute{color:#b9bab6}
+.band .meter .mute{color:#b9bab6}.band .left{color:var(--barInk)}
+.card h3,.card h2{letter-spacing:-.2px}
+.card{box-shadow:0 1px 0 #00000008,0 10px 30px -18px #0000002a}
+main{background:radial-gradient(1200px 400px at 50% -200px,color-mix(in srgb,var(--acc) 7%,transparent),transparent)}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:0 6px 24px #0004}
 @media(min-width:861px){.toast{bottom:28px}}
 </style>
@@ -296,7 +313,7 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
     <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a>
     <a href="#eat" data-v="eat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v6M9 3v6M17 21V3c-2 1-3 4-3 8h3"/></svg>Eat out</a>
     <a href="#train" data-v="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Train</a>
-    <a href="#recover" data-v="recover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg>Recover</a>
+    <a href="#recover" data-v="recover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/><path d="M4 12h4l2-3 3 6 2-3h5"/></svg>Recharge</a>
     <a href="#coach" data-v="coach" class="np"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>Coach</a>
     <a href="#profile" data-v="profile" class="np"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profile</a>
   </nav>
@@ -374,7 +391,7 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 
 <!-- ============ LOG ============ -->
 <section class="view" id="v-log">
-  <div class="card">
+  <div class="band">
     <div class="row"><h2 id="logTitle">Food log</h2>
       <div class="datenav sp"><button class="ghost" type="button" id="lPrev" aria-label="Previous day">‹</button><b id="lDay"></b><button class="ghost" type="button" id="lNext" aria-label="Next day">›</button></div></div>
     <div class="meters" id="logSum" style="margin-top:14px"></div>
@@ -414,7 +431,7 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 
 <!-- ============ PLAN ============ -->
 <section class="view" id="v-plan">
-  <div class="card">
+  <div class="band">
     <div class="row">
       <div><h2 id="weekTitle">This week</h2><p class="small mute" id="phaseLine" style="margin-top:6px"></p></div>
       <div class="datenav sp"><button class="ghost" type="button" id="prevWeek" aria-label="Previous week">‹</button><button class="ghost" type="button" id="nextWeek" aria-label="Next week">›</button></div>
@@ -453,30 +470,27 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 
 <!-- ============ EAT OUT ============ -->
 <section class="view" id="v-eat">
-  <div class="card">
-    <h2>Eat out, stay on plan</h2>
+  <div class="band">
+    <h1>Eat out, <b>stay on plan</b>.</h1>
     <p class="mute" style="margin-top:8px;max-width:62ch">Orders from popular chains that fit a lifter's macros, ranked against what you have left today.</p>
     <div class="left" id="eatLeft" style="margin-top:14px"></div>
   </div>
   <div class="grid2">
     <div class="card" style="display:grid;gap:12px;align-content:start" id="eoCard">
       <h3>What did you eat?</h3>
-      <p class="small mute">Log exactly what you had, anywhere. Pick a suggestion to start from, or enter it here.</p>
-      <div class="f2"><label>Restaurant<input id="eoPlace" placeholder="e.g. Chick-fil-A, local Thai spot"></label>
-        <label>What you ate<input id="eoDesc" placeholder="e.g. grilled chicken wrap, side salad"></label></div>
-      <div class="f4">
-        <label>kcal<input id="eoK" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Protein g<input id="eoP" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Carbs g<input id="eoC" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Fat g<input id="eoF" type="number" min="0" step="any" inputmode="decimal"></label>
-      </div>
+      <p class="small mute">Say it like you’d tell a friend. FORGE finds the macros and logs it.</p>
+      <textarea id="eoSay" rows="2" placeholder="e.g. 12-count grilled nuggets from Chick-fil-A with buffalo sauce"></textarea>
       <div class="row"><label style="flex:1;min-width:140px">Meal<select id="eoMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></label>
-        <button type="button" class="go" id="eoLog" style="align-self:end">Log it</button></div>
-      <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px">
-        <b>Don’t know the numbers?</b>
-        <div class="row"><button type="button" class="needV dark" id="eoSnap">Snap my plate</button><button type="button" id="eoEst">Estimate from what I typed</button></div>
-        <p class="note" id="eoMsg" aria-live="polite">Estimates use the chain’s published nutrition when known. You review and adjust before logging.</p>
-      </div>
+        <button type="button" class="go" id="eoFind" style="align-self:end">Find macros & log</button></div>
+      <p class="note" id="eoMsg" aria-live="polite"></p>
+      <div id="eoResult"></div>
+      <div class="row"><button type="button" class="needV dark" id="eoSnap">Snap my plate instead</button></div>
+      <details><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">Enter the numbers yourself</summary>
+        <div style="display:grid;gap:10px;margin-top:8px">
+        <div class="f2"><label>Restaurant<input id="eoPlace" placeholder="e.g. local Thai spot"></label><label>What you ate<input id="eoDesc" placeholder="e.g. pad thai with chicken"></label></div>
+        <div class="f4"><label>kcal<input id="eoK" type="number" min="0" step="any" inputmode="decimal"></label><label>Protein g<input id="eoP" type="number" min="0" step="any" inputmode="decimal"></label><label>Carbs g<input id="eoC" type="number" min="0" step="any" inputmode="decimal"></label><label>Fat g<input id="eoF" type="number" min="0" step="any" inputmode="decimal"></label></div>
+        <div class="row"><button type="button" id="eoLog">Log it</button><button type="button" id="eoEst" hidden>Estimate</button></div></div>
+      </details>
     </div>
     <div style="display:grid;gap:14px;align-content:start">
       <div class="row"><h3>Suggestions for you</h3><span class="small mute sp">Ranked by what fits today</span></div>
@@ -490,8 +504,8 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 
 <!-- ============ TRAIN ============ -->
 <section class="view" id="v-train">
-  <div class="card">
-    <h2>Training</h2>
+  <div class="band">
+    <h1>Train with <b>purpose</b>.</h1>
     <div class="insights" style="margin-top:14px">
       <div class="stat"><span class="num" id="sWeek">0</span><span class="small mute">sessions this week</span></div>
       <div class="stat"><span class="num" id="sVol">0</span><span class="small mute" id="sVolLbl">volume this week</span></div>
@@ -536,7 +550,7 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 <section class="view" id="v-recover">
   <div class="band">
     <div class="row" style="align-items:center;gap:24px">
-      <div style="flex:1 1 280px"><p class="small" style="opacity:.7">Recovery center · <span id="rcDate"></span></p><h1 id="rcHead">Ready to <b>train</b>.</h1><p id="rcSub" style="opacity:.82;margin-top:12px;max-width:54ch"></p></div>
+      <div style="flex:1 1 280px"><p class="small" style="opacity:.7">Recharge · <span id="rcDate"></span></p><h1 id="rcHead">Ready to <b>train</b>.</h1><p id="rcSub" style="opacity:.82;margin-top:12px;max-width:54ch"></p></div>
       <div class="score"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff22" stroke-width="10"/><circle id="rcArc" cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div class="mid"><span class="num" style="font-size:58px;line-height:1" id="rcScore">—</span><span class="small" style="opacity:.7">readiness</span></div></div>
     </div>
     <div class="bstats" id="rcParts" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
@@ -553,16 +567,6 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
     <div class="card">
       <div class="row"><h3>Morning check-in</h3><span class="tiny mute sp" id="ciWhen"></span></div>
       <form id="ciForm" style="display:grid;gap:14px;margin-top:12px">
-        <div style="display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px">
-          <div class="row"><b>From your wearable</b><span class="tiny mute sp">optional</span></div>
-          <label>Device<select id="ciDev"><option value="">None</option><option value="whoop">WHOOP</option><option value="fitbit">Fitbit Air / Fitbit</option><option value="oura">Oura</option><option value="apple">Apple Watch</option><option value="garmin">Garmin</option><option value="other">Other</option></select></label>
-          <div class="f3">
-            <label><span id="ciRcvL">Recovery / readiness %</span><input id="ciRcv" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 67"></label>
-            <label>HRV (ms)<input id="ciHrv" type="number" min="5" max="250" inputmode="numeric" placeholder="e.g. 62"></label>
-            <label>Resting HR (bpm)<input id="ciRhr" type="number" min="30" max="120" inputmode="numeric" placeholder="e.g. 54"></label>
-          </div>
-          <p class="tiny mute" id="ciDevNote">Copy these from your WHOOP or Google Health app each morning; they feed your readiness score. Automatic sync turns on once a wearable connector is linked.</p>
-        </div>
         <label>Hours slept last night<input id="ciSleep" type="number" min="0" max="16" step="0.25" inputmode="decimal" placeholder="e.g. 7.5"></label>
         <div><span class="small mute" style="font-weight:600">Sleep quality <span class="tiny">(1 poor · 5 great)</span></span><div class="lv" data-k="q"></div></div>
         <div><span class="small mute" style="font-weight:600">Soreness <span class="tiny">(1 none · 5 very sore)</span></span><div class="lv" data-k="sore"></div></div>
@@ -683,6 +687,8 @@ nav a{white-space:nowrap}@media(min-width:861px) and (max-width:1240px){#status{
 <button type="button" class="fab" id="fab" aria-label="Snap a meal: take a photo of your food to log calories and macros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Snap meal</span></button>
 <div class="restbar" id="restBar" hidden role="timer" aria-live="off"><span class="small" style="opacity:.75">Rest</span><span class="num" id="restT">1:30</span><div class="rbt"><i id="restFill"></i></div><button type="button" data-rest="30">+30s</button><button type="button" data-rest="skip">Skip</button></div>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="scanWrap" id="scanWrap" hidden role="dialog" aria-label="Barcode scanner"><video id="scanVid" playsinline muted autoplay></video><div class="scanFrame"><i></i></div>
+  <div class="scanUi"><p><b>Point at the barcode</b><br><span class="small">It scans automatically</span></p><div class="row" style="justify-content:center"><button type="button" data-scan="type">Type number</button><button type="button" data-scan="photo">Use a photo</button><button type="button" data-scan="cancel">Cancel</button></div></div></div>
 <div class="sheetWrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div></div>
 
 <script>
@@ -1289,9 +1295,9 @@ async function coachContext(){
 USER PROFILE: ${p.sex==='m'?'male':'female'}, ${p.age} y, ${r1(p.units==='imp'?p.wKg*LB:p.wKg)} ${p.units==='imp'?'lb':'kg'}, height ${r0(p.hCm)} cm. Goal: ${PHASE[String(p.goal)]||'custom'}. Training days: ${(p.trainDays||[]).map(i=>DAYN[i]).join(', ')} at ${p.trainTime}. Diet: ${p.diet}. Notes: ${p.notes||'none'}. Units: ${p.units==='imp'?'imperial':'metric'}.
 TARGETS (avg): ${b.k} kcal, ${b.p} P, ${b.c} C, ${b.f} F. TODAY (${t.train?'training':'rest'} day): ${t.k} kcal, ${t.p} P, ${t.c} C, ${t.f} F. Logged so far today: ${r0(s.k)} kcal, ${r0(s.p)} P, ${r0(s.c)} C, ${r0(s.f)} F.
 RECENT BODYWEIGHT: ${bw||'none logged'}. TREND: ${(()=>{const sr=trendSeries();return sr.length?r1(p.units==='imp'?sr[sr.length-1].t*LB:sr[sr.length-1].t):'n/a'})()}.
-TODAY'S CHECK-IN: ${day.rec?`sleep ${day.rec.sleep??'?'} h, quality ${day.rec.q}/5, soreness ${day.rec.sore}/5, stress ${day.rec.stress}/5, energy ${day.rec.energy}/5${day.rec.dev?`; wearable (${day.rec.dev}): recovery ${day.rec.rcv??'?'}%, HRV ${day.rec.hrv??'?'} ms, resting HR ${day.rec.rhr??'?'} bpm`:''}`:'not done'}. Water today: ${r0((day.water||0)/1000*10)/10} L of ${t.water} L.
+TODAY'S CHECK-IN: ${day.rec?`sleep ${day.rec.sleep??'?'} h, quality ${day.rec.q}/5, soreness ${day.rec.sore}/5, stress ${day.rec.stress}/5, energy ${day.rec.energy}/5`:'not done'}. Water today: ${r0((day.water||0)/1000*10)/10} L of ${t.water} L.
 RECENT SESSIONS:\n${ws||'none logged'}
-The app also has: a Recovery center with a readiness score, a weight trend with an adaptive expenditure estimate, barcode/label/meal-photo logging, weekly meal plans, a meal-prep guide, a grocery list, and an Eat Out guide (Chipotle, Chick-fil-A, Subway, Panda Express, CAVA, Starbucks, McDonald's).`;
+The app also has: a Recharge tab (readiness score, morning check-in, motivation center), a weight trend with an adaptive expenditure estimate, barcode/label/meal-photo logging, weekly meal plans, a meal-prep guide, a grocery list, and an Eat Out guide (Chipotle, Chick-fil-A, Subway, Panda Express, CAVA, Starbucks, McDonald's).`;
 }
 let chatCtl=null;
 async function sendChat(text){
@@ -1322,7 +1328,7 @@ const EXS=['Bench press','Incline dumbbell press','Overhead press','Lateral rais
 const newDraft=()=>({date:today(),name:'',ex:[{name:'',sets:[{w:'',r:''}]}]});
 function lastFor(name){const n=name.trim().toLowerCase();if(!n)return'';for(const w of S.workouts){const e=w.ex.find(x=>x.name.toLowerCase()===n);if(e)return`Last (${nice(w.date)}): `+e.sets.map(s=>`${s.w}×${s.r}`).join(', ')}return''}
 function renderDraft(){const D=S.draft;$('#wDate').value=D.date;$('#wName').value=D.name;
-  $('#wTitle').textContent=D.prog?`${D.name} · ${PROGRAMS[D.prog.id]?.n||'Program'}`:'Workout';
+  $('#wTitle').textContent=D.prog?`${D.name} · ${curProgram()?.n||'Program'}`:'Workout';
   const done=D.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0),all=D.ex.reduce((a,e)=>a+e.sets.length,0);
   $('#exRows').innerHTML=(D.prog?`<div class="row small"><b>${done}/${all} sets done</b><div class="track" style="flex:1;margin:0"><i style="width:${all?done/all*100:0}%;background:var(--ok)"></i></div></div>`:'')+D.ex.map((e,i)=>{const top=Math.max(0,...e.sets.map(x=>+x.w||0)),pl=isBarbell(e.name)&&top?plates(top):'';
     return`<div class="ex"><div class="row"><label style="flex:1">Exercise ${i+1}<input list="exList" data-exn="${i}" value="${esc(e.name)}" placeholder="e.g. Bench press"></label>${D.ex.length>1?`<button class="x" type="button" data-rmex="${i}" aria-label="Remove exercise">×</button>`:''}</div>
@@ -1351,7 +1357,7 @@ $('#wForm').addEventListener('submit',e=>{e.preventDefault();const D=S.draft;
   if(!ex.length){$('#wMsg').textContent='Add at least one exercise with reps.';return}
   const w={id:uid(),date:D.date||today(),name:D.name.trim()||'Session',unit:wU(),ex};
   const prs=findPRs(w);
-  if(D.prog&&PROGRAMS[D.prog.id]){const pg=S.profile.program||{};pg.id=D.prog.id;pg.next=(D.prog.day+1)%PROGRAMS[D.prog.id].days.length;pg.done=(pg.done||0)+1;S.profile.program=pg;store.putProfile(S.profile)}
+  {const P=curProgram(),pg=S.profile.program;if(D.prog&&P&&pg){pg.next=(D.prog.day+1)%P.days.length;pg.done=(pg.done||0)+1;store.putProfile(S.profile)}}
   stopRest();
   S.workouts.push(w);S.workouts.sort((a,b)=>b.date.localeCompare(a.date));store.putWorkout(w);
   S.draft=newDraft();LS.del('draft');renderDraft();$('#wMsg').textContent=`Saved “${w.name}” — ${ex.length} exercise${ex.length>1?'s':''}.`;if(prs.length){toast(`New PR: ${prs[0].name} ${prs[0].w}×${prs[0].r}`);$('#wMsg').textContent+=` New personal record${prs.length>1?'s':''}: ${prs.map(p=>`${p.name} ${p.w}×${p.r}`).join(', ')}.`}else toast('Session saved');renderTrain()});
@@ -1527,24 +1533,11 @@ $('#waterBtns').addEventListener('click',async e=>{const b=e.target.closest('[da
 async function readiness(d){
   const day=await getDay(d),rec=day.rec||null,yd=addDays(d,-1),prev=await getDay(yd),pt=targetsFor(yd),ps=sum(prev.foods);
   const q=rec?.q||3,sl=rec&&rec.sleep!=null&&rec.sleep!==''?+rec.sleep:null;
-  let body=rec?(5-(rec.sore||3))/4*15+(5-(rec.stress||3))/4*10+((rec.energy||3)-1)/4*10:17.5;
-  const dev=rec?devSignals(d,rec):null;
-  if(dev){if(dev.rcv!=null)body=body*.5+dev.rcv/100*35*.5;body=Math.max(0,Math.min(35,body+dev.adj))}
   const parts={sleep:sl==null?18:Math.min(30,Math.max(0,(sl-4)/4)*30*(.7+.075*q)),
-    body,
+    body:rec?(5-(rec.sore||3))/4*15+(5-(rec.stress||3))/4*10+((rec.energy||3)-1)/4*10:17.5,
     fuel:prev.foods.length?Math.min(1,ps.p/pt.p)*15+Math.max(0,Math.min(1,(ps.k/pt.k-.6)/.3))*10:15,
     load:(n=>n<=1?10:n===2?6:2)(S.workouts.filter(w=>w.date>=addDays(d,-2)&&w.date<d).length)};
-  return{score:r0(parts.sleep+parts.body+parts.fuel+parts.load),parts,rec,dev,fedYesterday:prev.foods.length>0};
-}
-/* wearable signals: today's HRV / resting HR against your own 7-day baseline */
-function devBaseline(d,k){const v=[];for(let i=1;i<=7;i++){const r=S.days[addDays(d,-i)]?.rec;if(r&&+r[k]>0)v.push(+r[k])}return v.length>=3?v.reduce((a,b)=>a+b,0)/v.length:null}
-function devSignals(d,rec){
-  const has=k=>rec[k]!=null&&rec[k]!==''&&+rec[k]>0;if(!has('rcv')&&!has('hrv')&&!has('rhr'))return null;
-  const out={rcv:has('rcv')?Math.min(100,+rec.rcv):null,adj:0,hrvPct:null,rhrDiff:null};
-  const bh=has('hrv')?devBaseline(d,'hrv'):null,br=has('rhr')?devBaseline(d,'rhr'):null;
-  if(bh){out.hrvPct=(+rec.hrv/bh-1)*100;out.adj+=Math.max(-6,Math.min(6,out.hrvPct*.3))}
-  if(br){out.rhrDiff=+rec.rhr-br;out.adj-=Math.max(-3,Math.min(4,out.rhrDiff*.8))}
-  return out;
+  return{score:r0(parts.sleep+parts.body+parts.fuel+parts.load),parts,rec,fedYesterday:prev.foods.length>0};
 }
 const band=s=>s>=80?['Primed to <b>push</b>.','Everything lines up. A good day to chase a top set or a PR.']:s>=65?['Ready to <b>train</b>.','Train as planned; keep your warm-ups honest.']:s>=45?['Train, but <b>dial it back</b>.','Keep the session, trim a set or two, or cap your effort at RPE 7–8.']:['Today is for <b>recovery</b>.','Go light, take a walk or swap in mobility work. Fuel and sleep will do more than another hard session.'];
 S.ci={};
@@ -1553,14 +1546,12 @@ async function renderRecover(){
   const d=today(),r=await readiness(d),day=await getDay(d);
   $('#rcDate').textContent=nice(d);$('#rcScore').textContent=r.score;
   const [h,sub]=band(r.score);$('#rcHead').innerHTML=h;
-  const dv=r.dev,dvTxt=dv?[dv.rcv!=null?`device recovery ${r0(dv.rcv)}%`:'',dv.hrvPct!=null?`HRV ${dv.hrvPct>=0?'+':''}${r0(dv.hrvPct)}% vs your 7-day baseline`:'',dv.rhrDiff!=null?`resting HR ${dv.rhrDiff>=0?'+':''}${r0(dv.rhrDiff)} bpm vs baseline`:''].filter(Boolean).join(' · '):'';
-  $('#rcSub').textContent=sub+(r.rec?'':' Do your morning check-in below for an accurate score.')+(dvTxt?` (${dvTxt})`:'');
+  $('#rcSub').textContent=sub+(r.rec?'':' Do your morning check-in below for an accurate score.');
   const C=2*Math.PI*52;$('#rcArc').setAttribute('stroke-dasharray',`${r.score/100*C} ${C}`);
   $('#rcParts').innerHTML=[['Sleep',r.parts.sleep,30],['Body',r.parts.body,35],['Fuel',r.parts.fuel,25],['Load',r.parts.load,10]].map(([n,v,m])=>`<div class="bs"><span class="num" style="font-size:28px">${r0(v)}<span style="font-size:15px;opacity:.6">/${m}</span></span><span class="l">${n}</span></div>`).join('');
   // check-in form
   const rec=day.rec||{};S.ci={q:rec.q||0,sore:rec.sore||0,stress:rec.stress||0,energy:rec.energy||0};
-  $('#ciSleep').value=rec.sleep??'';$('#ciDev').value=rec.dev||S.profile.device||'';$('#ciRcv').value=rec.rcv??'';$('#ciHrv').value=rec.hrv??'';$('#ciRhr').value=rec.rhr??'';
-  $('#ciRcvL').textContent=($('#ciDev').value==='whoop'?'WHOOP recovery %':$('#ciDev').value==='fitbit'?'Readiness / sleep score':'Recovery / readiness %');$('#ciWhen').textContent=day.rec?'Saved for today':'Not done today';
+  $('#ciSleep').value=rec.sleep??'';$('#ciWhen').textContent=day.rec?'Saved for today':'Not done today';
   $$('#ciForm .lv').forEach(g=>{const k=g.dataset.k;g.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-lv="${n}" aria-pressed="${S.ci[k]===n}" aria-label="${k} ${n}">${n}</button>`).join('')});
   // 7-day bars
   const days=[...Array(7)].map((_,i)=>addDays(d,i-6)),scores=await Promise.all(days.map(x=>readiness(x)));
@@ -1569,14 +1560,10 @@ async function renderRecover(){
   const tips=await recoveryTips();
   $('#tips').innerHTML=tips.map(t=>`<div class="tip"><span class="ic">${esc(t.ic)}</span><div><div class="row" style="gap:8px"><h4>${esc(t.title)}</h4><span class="tag sp">${esc(t.tag)}</span></div><p class="small mute">${esc(t.body)}</p></div></div>`).join('');
 }
-$('#ciDev').addEventListener('change',()=>{const v=$('#ciDev').value;$('#ciRcvL').textContent=v==='whoop'?'WHOOP recovery %':v==='fitbit'?'Readiness / sleep score':'Recovery / readiness %'});
 $('#ciForm').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const k=b.closest('.lv').dataset.k;S.ci[k]=+b.dataset.lv;
   b.closest('.lv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#ciForm').addEventListener('submit',async e=>{e.preventDefault();const day=await getDay(today()),sl=$('#ciSleep').value;
-  const nv=id=>{const v=$(id).value;return v===''?null:+v};
-  day.rec={sleep:sl===''?null:+sl,q:S.ci.q||3,sore:S.ci.sore||3,stress:S.ci.stress||3,energy:S.ci.energy||3,dev:$('#ciDev').value,rcv:nv('#ciRcv'),hrv:nv('#ciHrv'),rhr:nv('#ciRhr')};
-  if($('#ciDev').value&&S.profile.device!==$('#ciDev').value){S.profile.device=$('#ciDev').value;store.putProfile(S.profile)}
-  saveDay(today());toast('Check-in saved');renderRecover()});
+  day.rec={sleep:sl===''?null:+sl,q:S.ci.q||3,sore:S.ci.sore||3,stress:S.ci.stress||3,energy:S.ci.energy||3};saveDay(today());toast('Check-in saved');renderRecover()});
 async function renderTomorrow(){
   const tm=addDays(today(),1),t=targetsFor(tm),w=await getWeek(mondayOf(tm)),pl=w.days[tm];
   $('#tomorrow').innerHTML=`<div class="row"><h3>Tomorrow</h3><span class="tag ${t.train?'hot':''} sp">${t.train?'Training day':'Rest day'}</span></div>
@@ -1603,10 +1590,6 @@ async function recoveryTips(){
   if(wml<wt*.8)add('H₂O',`Drink ${imp?r0((wt-wml)/29.57)+' oz':r1((wt-wml)/1000)+' L'} more water`,'Even mild dehydration hurts strength and recovery. Spread it over the evening and taper off in the last hour before bed.','Tonight');
   if(rec.sleep!=null&&rec.sleep<7)add('Zz',`Only ${rec.sleep} h of sleep last night`,'Aim for 7–9 h tonight: same bedtime, cool dark room, screens off 30–60 min before bed, and no caffeine in the 8 hours before sleep.','Tonight');
   else add('Zz','Protect tonight’s sleep','Most recovery happens while you sleep. Keep a consistent bedtime and a cool, dark room.','Tonight');
-  const dsig=day.rec?devSignals(d,day.rec):null;
-  if(dsig&&dsig.hrvPct!=null&&dsig.hrvPct<=-10)add('HRV',`HRV is ${r0(-dsig.hrvPct)}% below your baseline`,'Your nervous system is still under load. Prioritize sleep tonight, keep tomorrow’s top sets at RPE 7–8, and favor technique or zone-2 work.','Tomorrow');
-  if(dsig&&dsig.rhrDiff!=null&&dsig.rhrDiff>=5)add('♥',`Resting HR up ${r0(dsig.rhrDiff)} bpm`,'An elevated resting heart rate often follows poor sleep, alcohol, dehydration or a coming illness. Hydrate well and go easier if you also feel run-down.','Tonight');
-  if(dsig&&dsig.rcv!=null&&dsig.rcv<34)add('!',`Device recovery is low (${r0(dsig.rcv)}%)`,'Treat today as a light day: mobility, a walk or a short technique session. Hit your protein and get to bed early.','Tomorrow');
   if((rec.sore||0)>=4)add('↻','High soreness','Active recovery beats the couch: a 20–30 min walk or easy bike plus 10 min of mobility on sore areas. Use extra warm-up sets tomorrow.','Tomorrow');
   if((rec.stress||0)>=4)add('~','Stress is running high','A 10-minute walk outside or slow breathing (4 s in, 6 s out) helps you wind down. Keep tomorrow’s intensity moderate.','Tonight');
   if(S.workouts.filter(w=>w.date>addDays(d,-3)&&w.date<=d).length>=3)add('!','3 sessions in 3 days','You adapt during rest. If your lifts are slipping, take a rest day or a lighter session.','Tomorrow');
@@ -1678,7 +1661,9 @@ $('#sheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-sh]');if(!b)return;const a=b.dataset.sh;
   if(a==='close')return closeSheet();
   if(a==='lookup'){const c=libKey($('#shBc').value),hit=c&&S.lib.find(x=>libKey(x.bc)===c);
-    if(hit){SH={mode:'food',food:hit,title:hit.name,note:'From your saved foods.'};renderSheet()}else $('#shMsg').textContent='Not in your foods yet. Snap the label or type the values, then save; next scan is instant.';return}
+    if(hit){SH={mode:'food',food:hit,title:hit.name,note:'From your saved foods.'};renderSheet();return}
+    if(c){$('#shMsg').textContent='Looking up product…';closeSheet();handleCode($('#shBc')?$('#shBc').value.replace(/\D/g,''):c);return}
+    $('#shMsg').textContent='Enter the barcode number first.';return}
   if(a==='label'){const file=await pickImage();if(!file)return;$('#shMsg').textContent='Claude is reading the label…';b.disabled=true;
     try{const r=await readLabel(file);if(!r){$('#shMsg').textContent='No nutrition label found. Try again straight-on with good light.';return}
       SH={...SH,food:{...r,bc:($('#shBc')?.value||SH.food?.bc||'')},note:'Read from the label. Check the numbers, then save.'};renderSheet()}
@@ -1690,13 +1675,6 @@ $('#sheet').addEventListener('click',async e=>{
       S.lib=[item,...S.lib.filter(x=>x.id!==item.id&&!(item.bc&&libKey(x.bc)===libKey(item.bc))&&x.name.toLowerCase()!==name.toLowerCase())].slice(0,300);store.putLib(S.lib);refreshFoodList()}
     await logEntry(d,{meal,name:n!==1?`${name} ×${n}`:name,g:sg*n,k:K*n,p:P*n,c:C*n,f:Fa*n});closeSheet();toast(`Logged ${name}`);rerender()}
 });
-$('#scanBc').onclick=async()=>{const file=await pickImage();if(!file)return;toast('Reading barcode…');
-  const code=await decodeBarcode(file);
-  if(!code){openSheet({mode:'food',askCode:true,title:'Couldn’t read that barcode',note:'Try again closer with good light, or type the number under the bars.',food:{}});return}
-  const hit=S.lib.find(x=>x.bc&&libKey(x.bc)===libKey(code));
-  if(hit)openSheet({mode:'food',food:hit,title:hit.name,note:'From your saved foods.'});
-  else openSheet({mode:'food',food:{bc:code},title:'New product',note:`Barcode ${code} isn’t in your foods yet. ${S.vision?'Snap the Nutrition Facts label and Claude fills it in, or type':'Type'} the label values. It’s saved so the next scan is instant.`});
-};
 $('#scanLabel').onclick=async()=>{if(needVision())return;const file=await pickImage();if(!file)return;toast('Claude is reading the label…');
   try{const r=await readLabel(file);openSheet(r?{mode:'food',food:r,title:'Check & save',note:'Read from the label. Check the numbers before saving.'}:{mode:'food',food:{},title:'No label found',note:'Couldn’t find a nutrition label. Try again straight-on, or type the values.'})}catch(e){toast(aiMsg(e))}};
 function needVision(msgEl){if(S.vision)return false;const m=window.claude?'Photo logging uses Claude. Open FORGE inside the Claude app or at claude.ai (signed in) to snap meals.':'Photo logging isn’t switched on in this version yet. Log the meal with Search or Scan barcode for now.';if(msgEl)msgEl.textContent=m;else toast(m);return true}
@@ -1705,7 +1683,7 @@ async function snapFlow(opts,msgEl){if(needVision(msgEl))return;const file=await
   catch(e){const m=e&&e.message==='nofood'?'No food found in that photo. Try again with the whole plate in frame.':aiMsg(e);if(msgEl)msgEl.textContent=m;else toast(m)}}
 $('#snapMeal').onclick=()=>snapFlow({date:S.date});
 $('#fab').onclick=()=>snapFlow({date:curView==='today'?S.date:today()});
-$('#eoSnap').onclick=()=>snapFlow({date:today(),place:$('#eoPlace').value.trim(),desc:$('#eoDesc').value.trim()},$('#eoMsg'));
+$('#eoSnap').onclick=()=>snapFlow({date:today(),desc:$('#eoSay').value.trim()},$('#eoMsg'));
 $('#eoEst').onclick=async()=>{const place=$('#eoPlace').value.trim(),desc=$('#eoDesc').value.trim();if(!desc){$('#eoMsg').textContent='Tell me what you ordered.';return}
   $('#eoMsg').textContent='Claude is estimating your order…';
   try{const r=await estimateMeal({place,desc});$('#eoMsg').textContent='';openSheet({mode:'meal',title:r.name,name:(place?place+': ':'')+r.name,items:r.items,note:r.note,date:today()})}catch(e){$('#eoMsg').textContent=aiMsg(e)}};
@@ -1875,7 +1853,7 @@ function winsFor(d){
     ['log','Log 3 meals or snacks',(day.foods||[]).length>=3],
     ['log',`Hit ${t.p} g protein`,s.p>=t.p*.9],
     ['water','Drink your water',(day.water||0)>=t.water*1000*.95],
-    t.train?['train','Train today',S.workouts.some(w=>w.date===d)]:['recover','Recovery check-in',!!day.rec]];
+    t.train?['train','Train today',S.workouts.some(w=>w.date===d)]:['recover','Morning check-in',!!day.rec]];
 }
 async function renderWins(){
   const d=today();await getDay(d);const items=winsFor(d),done=items.filter(x=>x[2]).length,C=2*Math.PI*52;
@@ -1954,23 +1932,106 @@ function renderPlates(){
   $('#plOut').innerHTML=`<div class="plates">${ps.map(p=>`<span class="plate" style="background:${PLC[p]||'#666'};height:${Math.max(26,Math.min(72,p*1.4+20))}px">${p}</span>`).join('')||'<span class="small mute">Just the bar</span>'}</div><p class="small" style="margin-top:8px"><b>Each side:</b> ${esc(s)}</p>`;
 }
 $('#plW').addEventListener('input',renderPlates);
+/* ================= science-based program generator =================
+   Built on widely used evidence-based ranges: each muscle trained ~2x/week, ~10–20 hard sets per muscle per week
+   (fewer for beginners), compounds first, rep ranges by goal, 1–3 reps in reserve, double progression, longer rest
+   on compounds, and a lighter deload week every 5th week. */
+const PAT={
+ squat:{m:{quads:1,glutes:.5},c:1,gym:['Back squat','Front squat','Leg press'],db:['Goblet squat','Dumbbell Bulgarian split squat'],bw:['Bulgarian split squat','Bodyweight squat']},
+ hinge:{m:{hamstrings:1,glutes:1},c:1,gym:['Romanian deadlift','Deadlift','Hip thrust'],db:['Dumbbell Romanian deadlift','Dumbbell hip thrust'],bw:['Single-leg hip thrust','Glute bridge']},
+ hpush:{m:{chest:1,triceps:.5,shoulders:.3},c:1,gym:['Bench press','Incline dumbbell press'],db:['Dumbbell bench press','Incline dumbbell press'],bw:['Push-up','Deficit push-up']},
+ vpush:{m:{shoulders:1,triceps:.5},c:1,gym:['Overhead press','Dumbbell shoulder press'],db:['Dumbbell shoulder press','Arnold press'],bw:['Pike push-up','Pike push-up']},
+ hpull:{m:{back:1,biceps:.5},c:1,gym:['Barbell row','Seated cable row'],db:['One-arm dumbbell row','Chest-supported dumbbell row'],bw:['Inverted row','Band row']},
+ vpull:{m:{back:1,biceps:.5},c:1,gym:['Pull-up','Lat pulldown'],db:['Pull-up','Dumbbell pullover'],bw:['Pull-up','Band pulldown']},
+ quadIso:{m:{quads:1},gym:['Leg extension'],db:['Dumbbell step-up'],bw:['Step-up']},
+ hamIso:{m:{hamstrings:1},gym:['Leg curl'],db:['Dumbbell leg curl'],bw:['Assisted Nordic curl']},
+ calf:{m:{calves:1},gym:['Calf raise'],db:['Dumbbell calf raise'],bw:['Single-leg calf raise']},
+ delt:{m:{shoulders:1},gym:['Lateral raise'],db:['Lateral raise'],bw:['Band lateral raise']},
+ rear:{m:{shoulders:.5,back:.3},gym:['Face pull'],db:['Rear delt fly'],bw:['Band pull-apart']},
+ bi:{m:{biceps:1},gym:['Bicep curl','Hammer curl'],db:['Dumbbell curl','Hammer curl'],bw:['Band curl','Band curl']},
+ tri:{m:{triceps:1},gym:['Tricep pushdown','Overhead tricep extension'],db:['Overhead dumbbell extension','Dumbbell kickback'],bw:['Close-grip push-up','Bench dip']},
+ core:{m:{core:1},gym:['Hanging knee raise'],db:['Weighted plank'],bw:['Plank']}};
+const FB=[['squat','hpush','hpull','hamIso','delt','bi','core'],['hinge','vpush','vpull','quadIso','tri','calf','core'],['squat:1','hpush:1','hpull:1','hinge:1','rear','bi:1','core']];
+const UL=[['Upper A',['hpush','hpull','vpush','vpull','delt','bi','tri']],['Lower A',['squat','hinge','quadIso','hamIso','calf','core']],['Upper B',['vpush','vpull','hpush:1','hpull:1','rear','tri:1','bi:1']],['Lower B',['hinge:1','squat:1','quadIso','hamIso','calf','core']]];
+const PPL=[['Push',['hpush','vpush','hpush:1','delt','tri','tri:1']],['Pull',['hpull','vpull','hpull:1','rear','bi','bi:1']],['Legs',['squat','hinge','quadIso','hamIso','calf','core']]];
+const FOCUS={muscle:'Build muscle',strength:'Get stronger',fatloss:'Lose fat, keep muscle',general:'General fitness'};
+const EXP={beg:'Beginner (under 1 year)',int:'Intermediate (1–3 years)',adv:'Advanced (3+ years)'};
+const EQUIP={gym:'Full gym',db:'Dumbbells + bench',bw:'Home: bodyweight + bands'};
+function splitFor(n){
+  if(n<=2)return{name:'Full body',days:[['Full body A',FB[0]],['Full body B',FB[1]]]};
+  if(n===3)return{name:'Full body',days:[['Full body A',FB[0]],['Full body B',FB[1]],['Full body C',FB[2]]]};
+  if(n===4)return{name:'Upper / Lower',days:UL};
+  if(n===5)return{name:'Upper / Lower + Push / Pull / Legs',days:[UL[0],UL[1],...PPL]};
+  return{name:'Push / Pull / Legs ×2',days:[...PPL,...PPL.map(([d,p])=>[d+' B',p.map(x=>x.includes(':')?x.split(':')[0]:x+':1')])]};
+}
+function generateProgram(o){
+  const sp=splitFor(o.days),perDay={45:4,60:5,75:6}[o.len]||5;
+  const vol={};
+  const days=sp.days.map(([dn,pats])=>{
+    const list=pats.slice(0,perDay+(o.len>=75?1:0));
+    const ex=list.map((key,i)=>{const[pk,v]=key.split(':'),P=PAT[pk],names=P[o.equip]||P.gym,name=names[Math.min(+v||0,names.length-1)];
+      const comp=!!P.c;let sets=comp?(o.exp==='adv'?4:3):(o.exp==='beg'?2:3);let lo,hi,rest;
+      if(o.focus==='strength'){if(comp&&i===0){lo=3;hi=5;rest=180;sets+=1}else if(comp){lo=6;hi=8;rest=150}else{lo=8;hi=12;rest=75}}
+      else if(o.focus==='general'){[lo,hi,rest]=comp?[8,12,120]:[12,15,60]}
+      else{[lo,hi,rest]=comp?[6,10,o.focus==='fatloss'?120:150]:[10,15,o.focus==='fatloss'?60:75]}
+      if(o.equip==='bw'&&comp&&lo<8){lo=8;hi=15}
+      Object.entries(P.m).forEach(([mu,f])=>{vol[mu]=(vol[mu]||0)+sets*f});
+      return[name,sets,lo,hi,rest]});
+    return{n:dn,ex}});
+  const cycleDays=days.length,perWeek=o.days/cycleDays;Object.keys(vol).forEach(k=>vol[k]=Math.round(vol[k]*perWeek));
+  return{gen:true,id:'gen',n:`${FOCUS[o.focus]}: ${sp.name}`,d:`${o.days} days a week · ${o.len} min · ${EQUIP[o.equip]}`,days,vol,settings:o,created:today(),next:0,done:0};
+}
+const curProgram=()=>{const pg=S.profile.program;if(!pg)return null;return pg.gen?pg:PROGRAMS[pg.id]?{...PROGRAMS[pg.id],next:pg.next,done:pg.done}:null};
+const progWeek=pg=>pg&&pg.created?Math.floor((new Date(today()+'T12:00')-new Date(pg.created+'T12:00'))/864e5/7)+1:1;
+const isDeload=pg=>progWeek(pg)%5===0;
+const RIR={beg:'Stop each set with 2–3 good reps left in the tank.',int:'Stop 1–2 reps short of failure.',adv:'Stop 0–2 reps short of failure; take only the last set close to failure.'};
+function setupForm(){
+  const p=S.profile,o=(p.program&&p.program.settings)||{focus:+p.goal<0?'fatloss':'muscle',exp:'int',days:Math.min(6,Math.max(2,(p.trainDays||[]).length||3)),len:60,equip:'gym'};
+  const sel=(id,obj,v)=>`<select id="${id}">${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  return`<div class="row"><div><h3>Build your program</h3><p class="small mute" style="margin-top:4px">FORGE designs it from your goal and schedule using research-backed training ranges.</p></div></div>
+  <div class="f3" style="margin-top:14px">
+    <label>Main goal${sel('tgFocus',FOCUS,o.focus)}</label>
+    <label>Experience${sel('tgExp',EXP,o.exp)}</label>
+    <label>Equipment${sel('tgEquip',EQUIP,o.equip)}</label>
+    <label>Days per week${sel('tgDays',{2:'2 days',3:'3 days',4:'4 days',5:'5 days',6:'6 days'},o.days)}</label>
+    <label>Time per workout${sel('tgLen',{45:'45 minutes',60:'60 minutes',75:'75+ minutes'},o.len)}</label>
+  </div>
+  <div class="row" style="margin-top:14px"><button type="button" class="go" id="tgBuild">Build my program</button>${p.program?'<button type="button" class="ghost" id="tgCancel">Cancel</button>':''}</div>`;
+}
 function renderProgram(){
-  const pg=S.profile.program,P=pg&&PROGRAMS[pg.id];
-  if(!P){$('#progCard').innerHTML=`<div class="row"><h3>Pick a training program</h3><span class="small mute sp">Weights and reps are suggested from your history</span></div>
-    <div class="pgs" style="margin-top:12px">${Object.entries(PROGRAMS).map(([id,p])=>`<div class="pg"><h4>${esc(p.n)}</h4><p class="small mute">${esc(p.d)}</p><p class="tiny mute">${p.days.map(d=>esc(d.n)).join(' → ')}</p><button type="button" class="go" data-pg="${id}">Use this program</button></div>`).join('')}</div>`;return}
-  const di=(pg.next||0)%P.days.length,day=P.days[di];
-  $('#progCard').innerHTML=`<div class="row"><div><span class="tiny mute">${esc(P.n)} · day ${di+1} of ${P.days.length} · ${pg.done||0} workouts done</span><h3 style="margin-top:4px">Next up: ${esc(day.n)}</h3></div>
-    <div class="row sp"><button type="button" class="go" id="pgStart">Start ${esc(day.n)}</button><button type="button" class="ghost" id="pgSkip">Skip to next day</button><button type="button" class="ghost" id="pgChange">Change program</button></div></div>
-    <div class="exl" style="margin-top:12px">${day.ex.map(([n,sets,lo,hi])=>{const sg=suggest(n,lo,hi);return`<div><b>${esc(n)}</b><span class="sr">${sets} × ${lo}–${hi}${sg.w!==''?` · <b>${sg.w} ${wU()}</b>`:''}</span><span class="nt">${esc(sg.note)}</span></div>`}).join('')}</div>`;
+  const P=curProgram();
+  if(!P||S._editProg){$('#progCard').innerHTML=setupForm();return}
+  const di=(P.next||0)%P.days.length,day=P.days[di],dl=P.gen&&isDeload(P),exp=(P.settings||{}).exp||'int';
+  const vol=P.vol||{},MU=[['chest','Chest'],['back','Back'],['shoulders','Shoulders'],['quads','Quads'],['hamstrings','Hamstrings'],['glutes','Glutes'],['biceps','Biceps'],['triceps','Triceps'],['calves','Calves']];
+  const lo=exp==='beg'?8:10,hiV=20;
+  $('#progCard').innerHTML=`<div class="row"><div><span class="tiny mute">${esc(P.n)} · week ${P.gen?progWeek(P):1} · day ${di+1} of ${P.days.length} · ${P.done||0} workouts done</span><h3 style="margin-top:4px">Next up: ${esc(day.n)}</h3>${P.d?`<p class="small mute">${esc(P.d)}</p>`:''}</div>
+    <div class="row sp"><button type="button" class="go" id="pgStart">Start ${esc(day.n)}</button><button type="button" class="ghost" id="pgSkip">Skip day</button><button type="button" class="ghost" id="pgChange">Rebuild program</button></div></div>
+    ${dl?'<div class="perfect" style="margin-top:12px">Deload week: same weights, half the sets. Let your body catch up so next week feels strong.</div>':''}
+    <div class="exl" style="margin-top:12px">${day.ex.map(([n,sets,lo2,hi,rest])=>{const sg=suggest(n,lo2,hi),s2=dl?Math.ceil(sets/2):sets;return`<div><b>${esc(n)}</b><span class="sr">${s2} × ${lo2}–${hi}${sg.w!==''?` · <b>${sg.w} ${wU()}</b>`:''} · rest ${Math.round(rest/30)/2} min</span><span class="nt">${esc(sg.note)}</span></div>`}).join('')}</div>
+    <p class="small" style="margin-top:10px"><b>Effort:</b> ${esc(RIR[exp])}</p>
+    ${Object.keys(vol).length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center">Weekly sets per muscle & why this works</summary>
+      <div style="display:grid;gap:6px;margin-top:8px">${MU.filter(([k])=>vol[k]).map(([k,l])=>{const v=vol[k],ok=v>=lo&&v<=hiV+2;return`<div class="row" style="flex-wrap:nowrap"><span style="width:6.5em" class="small">${l}</span><div class="track" style="flex:1;margin:0"><i style="width:${Math.min(100,v/24*100)}%;background:${ok?'var(--ok)':'var(--f)'}"></i></div><b class="num" style="width:2.4em;text-align:right">${v}</b></div>`}).join('')}
+      <p class="tiny mute">Green = inside the ${lo}–${hiV} hard sets per week range most research supports for growth. Smaller muscles also get work from compound lifts.</p></div>
+      <ul class="small" style="margin:10px 0 0;padding-left:20px;display:grid;gap:4px">
+        <li><b>Frequency:</b> each muscle is trained about twice a week, which tends to beat once-a-week splits for growth.</li>
+        <li><b>Volume:</b> sets per muscle are matched to your experience, so you recover between sessions.</li>
+        <li><b>Rep ranges:</b> ${esc((P.settings||{}).focus==='strength'?'heavy 3–5 rep main lifts build strength; 6–12 rep accessories build the muscle behind it.':'6–10 reps on compounds and 10–15 on isolation lifts give the best muscle-building stimulus per set.')}</li>
+        <li><b>Progressive overload:</b> hit the top of the range on every set and FORGE adds weight next time.</li>
+        <li><b>Recovery:</b> longer rests on big lifts keep your reps up, and every 5th week is a lighter deload.</li>
+        ${(P.settings||{}).focus==='fatloss'?'<li><b>Fat loss:</b> heavy, hard training tells your body to keep muscle while your calories are lower; finish with a 10–15 minute walk or easy bike if you have time.</li>':''}
+      </ul></details>`:''}`;
 }
 $('#progCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pg){S.profile.program={id:b.dataset.pg,next:0,done:0};store.putProfile(S.profile);toast(`${PROGRAMS[b.dataset.pg].n} selected`);renderProgram();return}
-  const pg=S.profile.program,P=pg&&PROGRAMS[pg.id];if(!P)return;
-  if(b.id==='pgChange'){S.profile.program=null;store.putProfile(S.profile);renderProgram();return}
+  if(b.id==='tgBuild'){const o={focus:$('#tgFocus').value,exp:$('#tgExp').value,equip:$('#tgEquip').value,days:+$('#tgDays').value,len:+$('#tgLen').value};
+    S.profile.program=generateProgram(o);S._editProg=false;store.putProfile(S.profile);toast('Your program is ready');renderProgram();return}
+  if(b.id==='tgCancel'){S._editProg=false;renderProgram();return}
+  const pg=S.profile.program,P=curProgram();if(!P)return;
+  if(b.id==='pgChange'){S._editProg=true;renderProgram();return}
   if(b.id==='pgSkip'){pg.next=((pg.next||0)+1)%P.days.length;store.putProfile(S.profile);renderProgram();return}
-  if(b.id==='pgStart'){const di=(pg.next||0)%P.days.length,day=P.days[di];
-    S.draft={date:today(),name:day.n,prog:{id:pg.id,day:di},ex:day.ex.map(([n,sets,lo,hi,rest])=>{const sg=suggest(n,lo,hi);return{name:n,lo,hi,rest,note:sg.note,sets:Array.from({length:sets},()=>({w:sg.w,r:'',done:false}))}})};
+  if(b.id==='pgStart'){const di=(pg.next||0)%P.days.length,day=P.days[di],dl=P.gen&&isDeload(P);
+    S.draft={date:today(),name:day.n,prog:{id:P.id||pg.id,day:di},ex:day.ex.map(([n,sets,lo,hi,rest])=>{const sg=suggest(n,lo,hi);return{name:n,lo,hi,rest,note:dl?'Deload: same weight, half the sets':sg.note,sets:Array.from({length:dl?Math.ceil(sets/2):sets},()=>({w:sg.w,r:'',done:false}))}})};
     saveDraft();renderDraft();$('#workoutCard').scrollIntoView({behavior:'smooth',block:'start'});toast(`${day.n} loaded. Tap ✓ after each set.`)}});
+
 $('#customW').onclick=()=>{S.draft=newDraft();saveDraft();renderDraft();stopRest()};
 
 /* rest timer */
@@ -1998,6 +2059,92 @@ function renderPRs(){const best={},evs=[];
   $('#prList').innerHTML=ev.length?ev.map(x=>`<li><span class="nm"><b>${esc(x.n)}</b> ${x.w}×${x.r}<br><span class="tiny mute">${esc(nice(x.d))} · est. 1RM ${r0(x.v)} ${wU()}</span></span><span class="tag hot">PR</span></li>`).join('')
     :'<li><span class="small mute">Beat a previous best and it shows up here.</span></li>';
 }
+
+/* ================= live barcode scanner + product lookup ================= */
+async function offLookup(code){
+  try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands,serving_size,serving_quantity,nutriments`);
+    if(!r.ok)return null;const j=await r.json();if(j.status!==1||!j.product)return null;
+    const p=j.product,n=p.nutriments||{},sg=+p.serving_quantity||0;
+    const val=k=>{if(n[k+'_serving']!=null&&sg)return+n[k+'_serving'];if(n[k+'_100g']!=null)return sg?+n[k+'_100g']*sg/100:+n[k+'_100g'];return 0};
+    const kcal=val('energy-kcal');if(!kcal&&!val('proteins'))return null;
+    return{name:String(p.product_name||'Product').slice(0,80),brand:String(p.brands||'').split(',')[0].trim().slice(0,60),sd:String(p.serving_size||(sg?sg+' g':'100 g')).slice(0,40),sg:sg||100,
+      k:r1(kcal),p:r1(val('proteins')),c:r1(val('carbohydrates')),f:r1(val('fat')),bc:code}}
+  catch(e){return null}
+}
+let scanStream=null;
+function liveScan(){
+  return new Promise(async resolve=>{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return resolve('nocam');
+    try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})}catch(e){return resolve('nocam')}
+    const wrap=$('#scanWrap'),vid=$('#scanVid');wrap.hidden=false;vid.srcObject=scanStream;try{await vid.play()}catch(e){}
+    let done=false,timer=null;
+    const finish=v=>{if(done)return;done=true;clearInterval(timer);try{scanStream.getTracks().forEach(t=>t.stop())}catch(e){}scanStream=null;vid.srcObject=null;wrap.hidden=true;wrap.onclick=null;resolve(v)};
+    wrap.onclick=e=>{const b=e.target.closest('[data-scan]');if(b)finish(b.dataset.scan)};
+    let detect=null;
+    if('BarcodeDetector' in window){try{const bd=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});detect=async()=>{const r=await bd.detect(vid);return r&&r[0]?r[0].rawValue:null}}catch(e){}}
+    if(!detect){try{await loadZX();const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+      const mf=new ZXing.MultiFormatReader();mf.setHints(hints);const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+      detect=async()=>{const w=vid.videoWidth,h=vid.videoHeight;if(!w)return null;const cw=Math.round(w*.8),ch=Math.round(h*.45);cv.width=cw;cv.height=ch;cx.drawImage(vid,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);
+        try{return mf.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){return null}}}catch(e){}}
+    if(!detect){finish('photo');return}
+    let busy=false;timer=setInterval(async()=>{if(busy||done)return;busy=true;try{const c=await detect();if(c&&/^\d{8,14}$/.test(c)){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}finish(c)}}catch(e){}busy=false},220);
+  });
+}
+async function handleCode(code){
+  const hit=S.lib.find(x=>x.bc&&libKey(x.bc)===libKey(code));
+  if(hit)return openSheet({mode:'food',food:hit,title:hit.name,note:'Found in your foods. Set servings and tap Save & log.'});
+  toast('Looking up product…');
+  const off=await offLookup(code);
+  if(off){S.lib=[{id:uid(),...off},...S.lib.filter(x=>libKey(x.bc)!==libKey(code))].slice(0,300);store.putLib(S.lib);refreshFoodList();
+    return openSheet({mode:'food',food:S.lib[0],title:off.name,note:`Found${off.brand?` (${off.brand})`:''}. Macros are per ${off.sd}; check them against the label, set servings and tap Save & log.`})}
+  openSheet({mode:'food',food:{bc:code},title:'Product not found',note:`Barcode ${code} isn’t in the food database yet. ${S.vision?'Snap the Nutrition Facts label and FORGE fills it in, or type':'Type'} the label values once; it’s saved so the next scan is instant.`});
+}
+$('#scanBc').onclick=async()=>{
+  let code=await liveScan();
+  if(code==='type')return openSheet({mode:'food',askCode:true,title:'Type the barcode',note:'Enter the numbers under the bars, then tap Look up.',food:{}});
+  if(code===null||code==='cancel')return;
+  if(code==='nocam'||code==='photo'){const file=await pickImage();if(!file)return;toast('Reading barcode…');code=await decodeBarcode(file);
+    if(!code)return openSheet({mode:'food',askCode:true,title:'Couldn’t read that barcode',note:'Try again closer with good light, or type the number under the bars.',food:{}})}
+  handleCode(code);
+};
+
+/* ================= eat out: say what you ate ================= */
+const CHAIN_ALIAS={'chick-fil-a':['chick-fil-a','chick fil a','chickfila','cfa'],'chipotle':['chipotle'],'panda express':['panda'],'subway':['subway'],'cava':['cava'],'starbucks':['starbucks','sbux'],"mcdonald's":['mcdonald','mcdonalds','mcd']};
+const STOP=new Set(['a','an','the','and','with','of','from','at','i','had','ate','my','some','order','meal','ct','count','-']);
+const words=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
+function matchOrder(text){
+  const t=String(text).toLowerCase(),tw=new Set(words(text));let best=null;
+  ORDERS.forEach((o,i)=>{const ch=o.ch.toLowerCase(),al=CHAIN_ALIAS[ch]||[ch];if(!al.some(a=>t.includes(a)))return;
+    const iw=words(o.n),hit=iw.filter(w=>tw.has(w)||tw.has(w.replace(/s$/,''))).length,score=iw.length?hit/iw.length:0;
+    const num=o.n.match(/\d+/g)||[],tn=t.match(/\d+/g)||[],numOk=!num.length||num.every(n=>tn.includes(n))||!tn.length;
+    const sc=score+(numOk?.2:-.5);if(!best||sc>best.sc)best={o,sc}});
+  return best&&best.sc>=.75?best.o:null;
+}
+S.eoLast=null;
+async function sayAte(){
+  const text=$('#eoSay').value.trim(),msg=$('#eoMsg');if(!text){msg.textContent='Tell FORGE what you ate, like “12-count grilled nuggets from Chick-fil-A”.';return}
+  const btn=$('#eoFind');btn.disabled=true;
+  try{
+    let entry=null,src='';
+    const m=/ and | plus |, /i.test(text)?null:matchOrder(text);
+    if(m){entry={name:`${m.ch}: ${m.n}`,k:m.k,p:m.p,c:m.c,f:m.f};src=`Matched ${m.ch}’s published nutrition.`}
+    else if(S.sample){msg.textContent='Finding the macros…';const r=await estimateMeal({desc:text});const s=sum(r.items);
+      entry={name:r.name,k:r0(s.k),p:r1(s.p),c:r1(s.c),f:r1(s.f),items:r.items};src=r.note?`Estimated. Check: ${r.note}`:'Estimated from typical portions.'}
+    else{msg.textContent='Couldn’t match that to a menu item. Try the chain name and item (for example “Chipotle chicken bowl”), or enter the numbers below.';return}
+    const id=await logEntry(today(),{meal:$('#eoMeal').value,name:entry.name,g:0,k:entry.k,p:entry.p,c:entry.c,f:entry.f});
+    S.eoLast={id,entry};$('#eoSay').value='';msg.textContent='';
+    $('#eoResult').innerHTML=`<div class="order" style="border-color:var(--ok)"><div class="row"><span class="tag okk">✓ Logged to ${esc($('#eoMeal').value)}</span></div><h4>${esc(entry.name)}</h4><div>${macroLine(entry)}</div>${entry.items&&entry.items.length>1?`<p class="small mute">${entry.items.map(x=>esc(x.food)).join(' · ')}</p>`:''}<p class="tiny mute">${esc(src)}</p>
+      <div class="row"><button type="button" id="eoEdit">Adjust numbers</button><button type="button" class="ghost" id="eoUndo">Undo</button></div></div>`;
+    toast(`Logged ${entry.name}`);renderEat();
+  }catch(e){msg.textContent=aiMsg(e)}finally{btn.disabled=false}
+}
+$('#eoFind').onclick=sayAte;
+{const h=new Date().getHours();$('#eoMeal').value=h<10?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snacks'}
+$('#eoSay').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sayAte()}});
+$('#eoResult').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!S.eoLast)return;const d=today(),day=await getDay(d);
+  day.foods=day.foods.filter(x=>x.id!==S.eoLast.id);saveDay(d);const en=S.eoLast.entry;S.eoLast=null;$('#eoResult').innerHTML='';
+  if(b.id==='eoEdit')openSheet({mode:'meal',title:en.name,name:en.name,items:en.items||[{food:en.name,g:0,k:en.k,p:en.p,c:en.c,f:en.f}],note:'Change anything that was different, then log it.',date:d});
+  else toast('Removed');renderEat()});
 
 /* ================= boot ================= */
 S.profile={...DEF};S._avoid=[];$('#bwDate').value=today();
