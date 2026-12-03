@@ -1978,23 +1978,27 @@ function authScreen(){
 <path d="M150 388h236" stroke="#9fd0ff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
 <g filter="url(#av3sg)" stroke-linecap="round"><path d="M318 160 300 96" stroke="#eaf4ff" stroke-width="9"/><path d="M340 156l40-56" stroke="#9fd0ff" stroke-width="8"/><path d="M296 166 246 122" stroke="#9fd0ff" stroke-width="7"/><path d="M356 168l64-22" stroke="#eaf4ff" stroke-width="6"/><path d="M322 108v-2M392 112h2M262 104h2" stroke="#fff" stroke-width="12"/></g></svg><span><b>ANVIL</b><small>train · fuel · recover</small></span></div>
       <h1 style="font-size:clamp(32px,7vw,44px);font-weight:300;font-stretch:112%;color:var(--barInk)">Train hard. <b style="font-weight:850">Eat on purpose.</b></h1>
-      <p style="opacity:.75">Macros, meal plans, training programs and a coach in one place. Sign in with your email; no password needed.</p>
-      <form id="auEmailF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="go" type="submit">Email me a sign-in code</button></form>
-      <form id="auCodeF" hidden style="display:grid;gap:10px"><label style="color:#c9c9c6">6-digit code from your email<input id="auCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required placeholder="123456"></label><button class="go" type="submit">Sign in</button><button type="button" class="ghost" id="auBack" style="color:var(--barInk)">Use a different email</button></form>
+      <p style="opacity:.75">Macros, meal plans, training programs and a coach in one place. Sign in or create a free account. You only need to do this once on each device.</p>
+      <form id="auF" style="display:grid;gap:10px"><label style="color:#c9c9c6">Email<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label style="color:#c9c9c6">Password<input id="auPass" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><button class="go" type="submit" id="auGo">Sign in</button><button type="button" class="ghost" id="auSwap" style="color:var(--barInk)">New to ANVIL? Create an account</button></form>
       <p id="auMsg" class="small" aria-live="polite" style="opacity:.85;min-height:1.5em"></p>
       <p class="tiny" style="opacity:.6">By continuing you agree to the <a href="terms.html" style="color:inherit">Terms</a> and <a href="privacy.html" style="color:inherit">Privacy Policy</a>. ANVIL gives general fitness information, not medical advice.</p></div>`;
     document.body.appendChild(w);
-    let email='';const msg=t=>{w.querySelector('#auMsg').textContent=t};
-    w.querySelector('#auEmailF').onsubmit=async e=>{e.preventDefault();email=w.querySelector('#auEmail').value.trim();msg('Sending…');
-      const{error}=await SB.client.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-      if(error){msg(error.message);return}
-      w.querySelector('#auEmailF').hidden=true;w.querySelector('#auCodeF').hidden=false;msg(`Code sent to ${email}. It can take a minute; check spam too.`);w.querySelector('#auCode').focus()};
-    w.querySelector('#auBack').onclick=()=>{w.querySelector('#auEmailF').hidden=false;w.querySelector('#auCodeF').hidden=true;msg('')};
-    w.querySelector('#auCodeF').onsubmit=async e=>{e.preventDefault();msg('Checking…');
-      const{data,error}=await SB.client.auth.verifyOtp({email,token:w.querySelector('#auCode').value.trim(),type:'email'});
-      if(error||!data.session){msg(error?error.message:'That code didn’t work. Try again.');return}
-      w.remove();resolve(data.session.user)};
-    SB.client.auth.onAuthStateChange((ev,session)=>{if(session&&document.body.contains(w)){w.remove();resolve(session.user)}});
+    let signup=false;const msg=t=>{w.querySelector('#auMsg').textContent=t};const q=x=>w.querySelector(x);
+    const done=user=>{w.remove();resolve(user)};
+    const errText=e=>{const m=String(e&&e.message||e||'');return/invalid login/i.test(m)?'Wrong email or password.':/already registered|already exists/i.test(m)?'That email already has an account. Sign in instead.':/password/i.test(m)&&/6|short|weak/i.test(m)?'Use a password with at least 6 characters.':/rate|too many/i.test(m)?'Too many tries. Wait a minute and try again.':m||'Something went wrong. Try again.'};
+    q('#auSwap').onclick=()=>{signup=!signup;q('#auGo').textContent=signup?'Create account':'Sign in';q('#auSwap').textContent=signup?'Already have an account? Sign in':'New to ANVIL? Create an account';q('#auPass').autocomplete=signup?'new-password':'current-password';msg('')};
+    q('#auF').onsubmit=async e=>{e.preventDefault();const email=q('#auEmail').value.trim(),password=q('#auPass').value,go=q('#auGo');
+      if(password.length<6){msg('Use a password with at least 6 characters.');return}
+      go.disabled=true;msg(signup?'Creating your account…':'Signing in…');
+      try{
+        if(signup){const{data,error}=await SB.client.auth.signUp({email,password});if(error)throw error;
+          if(data.session){done(data.session.user);return}
+          const r=await SB.client.auth.signInWithPassword({email,password});if(!r.error&&r.data.session){done(r.data.session.user);return}
+          q('#auSwap').click();msg('Account created. Check your email to confirm it, then sign in here.')}
+        else{const{data,error}=await SB.client.auth.signInWithPassword({email,password});if(error)throw error;done(data.session.user);return}
+      }catch(err){msg(/not confirmed/i.test(String(err&&err.message))?'Confirm your email first (check your inbox), then sign in.':errText(err))}
+      go.disabled=false};
+    SB.client.auth.onAuthStateChange((ev,session)=>{if(session&&document.body.contains(w))done(session.user)});
   });
 }
 async function standalone(){
